@@ -1,0 +1,236 @@
+/* A deck log with a torn silhouette. The controls remain clear below it. */
+#skillsPanel{
+ --ink:#3b2b22;--rust:#913e1f;--node:clamp(34px,min(3.75vw,6.4vh),72px);
+ --columns:1.37fr 1.22fr .88fr 1.05fr;--roll:3.6%;
+ position:fixed;inset:0;margin:auto;z-index:5;
+ width:clamp(780px,min(84vw,156vh),1540px);height:clamp(440px,min(79vh,100vh - 168px),920px);
+ max-width:94vw;max-height:92vh;overflow:visible;padding:0;border:0;background:none;
+ color:var(--ink);font:500 clamp(12px,min(.94vw,1.65vh),14px) Bahnschrift,"Segoe UI",sans-serif;
+ font-variant-numeric:tabular-nums
+}
+#skillsPanel[hidden],#skillsPanel [hidden]{display:none}
+.treeWindow{position:relative;isolation:isolate;height:100%;padding:max(20px,min(3.6vh,41px)) 5.6% max(27px,min(4.4vh,50px));
+ clip-path:inset(calc(var(--roll)/2) 0);
+ display:grid;grid-template-rows:8.5% 8.5% minmax(0,1fr)}
+.treeInks{position:absolute;width:0;height:0;pointer-events:none}
+.treeWindow:before{content:"";position:absolute;inset:0;z-index:-1;
+ background:url("../../assets/ui/skill-paper.webp") center/100% 100% no-repeat;
+ filter:drop-shadow(0 9px 16px #100f1780);pointer-events:none}
+#skillsPanel button{padding:0;background:none;border-radius:0;color:inherit}
+#skillsPanel button:focus-visible{outline:1px solid var(--rust);outline-offset:2px}
+.treeTotal,#skillTabs,#skillMaterial,#skillCost,#skillBuy,#skillNeed{display:flex;align-items:center}
+.treeHeader{display:grid;align-items:center;grid-template-columns:5.2em 8em minmax(0,1fr) 13.2em 2.2em;gap:.6em}
+.treeZoom{display:flex;align-items:center;gap:.1em}
+#skillsPanel .treeZoom button{height:2em;width:1.55em;font-size:1.25em}
+#skillsPanel .treeZoom #treeHome{width:3.3em;font:500 .86em Bahnschrift,Arial}
+#skillsPanel .treeZoom button:hover{color:var(--rust);background:#91432212}
+/* The roll centres cover the cut edges of the sheet, even at rest. */
+.paperRoll{
+ --travel:1200%;position:absolute;inset:0 1.45% auto;z-index:2;height:var(--roll);pointer-events:none;
+ background:
+  linear-gradient(90deg,#77411a80,transparent 9% 91%,#77411a80),
+  linear-gradient(#592b10eb,#bd8249c9 9%,#ffda9377 21%,#fff2ceaa 35%,#edbf6740 57%,#b77631a8 80%,#663410f5 97%,#381a09),
+  url("../../assets/ui/skill-paper.webp") center/114% auto;
+ box-shadow:0 1px 2px #361700a8,0 5px 10px #421e0761
+}
+.paperRoll.lower{--travel:-1200%;inset:auto 1.45% 0;box-shadow:0 -1px 2px #38180188,0 -4px 10px #421e0759,0 6px 8px #090b0f66}
+.paperRoll:before,.paperRoll:after{
+ content:"";position:absolute;left:0;top:-18.75%;height:137.5%;aspect-ratio:68/44;
+ background:url("../../assets/ui/skill-finial.svg") center/contain no-repeat;transform:translateX(-40%);
+ filter:drop-shadow(0 2px 2px #26150788)
+}
+.paperRoll:after{left:auto;right:0;transform:translateX(40%) scaleX(-1)}
+#skillsPanel #treeResize{
+ position:absolute;left:50%;top:-3%;transform:translateX(-50%);height:106%;width:5.4em;
+ pointer-events:auto;cursor:ns-resize;border-inline:3px double #c59350;border-radius:2px;
+ box-shadow:0 0 0 1px #4b2e17,0 2px 3px #2f150780;
+ background:linear-gradient(#472413,#a06639 28%,#794221 50%,#3f2012 90%,#6c3e20)
+}
+#treeResize:before{content:"";width:2.35em;height:3px;border-block:1px solid #ffe0a4b8}
+#treeResize:hover:before,#treeResize.dragging:before{border-color:#fff3cf}
+.treeTotal{width:5.2em;gap:.4em;font-size:.96em;color:#62432a}
+.treeTotal b{font-weight:500;white-space:nowrap}
+.treeTotal svg{width:1.45em;height:1.45em;color:var(--rust)}
+.treeHeader h2,#skillName{margin:0;font:normal 1.75em/1.1 Georgia,serif;letter-spacing:.01em}
+.treeHeader h2{display:flex;align-items:center;justify-content:center;gap:.78em;letter-spacing:.045em}
+.treeHeader h2:before,.treeHeader h2:after{content:"";flex:1;height:6px;background:linear-gradient(90deg,transparent,#895f3a) left center/calc(100% - 3px) 1px no-repeat,linear-gradient(#895f3a,#895f3a) right center/6px 6px no-repeat;clip-path:polygon(0 0,calc(100% - 6px) 0,calc(100% - 6px) 50%,calc(100% - 3px) 0,100% 50%,calc(100% - 6px) 100%,calc(100% - 6px) 50%,calc(100% - 6px) 100%,0 100%)}
+.treeHeader h2:after{transform:scaleX(-1)}
+#skillsClose{width:2.2em;height:2.2em}
+#skillsClose svg{width:1.55em;height:1.55em}
+#skillsClose:hover{color:var(--rust)}
+#skillsPanel[data-page=radar]{--columns:1fr 1.18fr 1fr}
+#treeSwitch{--rule:-.66em;display:flex;align-items:center;gap:.22em}
+#treeSwitch svg{width:.75em;height:2em;color:#97683e;stroke-width:1}
+#treeSwitch button{
+ position:relative;flex:1;display:flex;align-items:center;justify-content:center;height:2.65em;
+ font:600 1em Cambria,Georgia,serif;letter-spacing:.09em;white-space:nowrap;text-transform:uppercase;color:#513824
+}
+#treeSwitch button span{position:relative;padding:.58em 0}
+#treeSwitch button[aria-pressed=true]{color:var(--rust);cursor:default}
+#treeSwitch button:is(:first-child,:last-child)[aria-pressed=false]:after{
+ content:"";position:absolute;right:-.52em;width:.58em;height:.8em;background:var(--rust);
+ clip-path:polygon(0 0,100% 50%,0 100%,38% 50%)
+}
+#treeSwitch button:first-child:after{left:-.52em;transform:scaleX(-1)}
+#treeSwitch button[aria-pressed=false]:hover{color:var(--rust);text-shadow:0 0 8px #ffefc2}
+.treeHeadings{overflow:clip;display:grid;align-items:center;min-width:0}
+#skillTabs,#skillBoard{display:grid;grid-template-columns:var(--columns);column-gap:4.5%}
+#skillTabs{width:100%}
+#skillTabs button{position:relative;display:flex;align-items:center;justify-content:center;gap:.6em;height:2.35em;width:100%;text-transform:uppercase;font:600 1.06em/1.25 Georgia,serif;letter-spacing:.115em}
+
+#skillTabs button span{position:relative;display:inline-flex;align-items:center;gap:.48em;padding:.32em 0}
+:is(#skillTabs,#treeSwitch) button[aria-pressed=true] span:before{content:"";position:absolute;left:50%;bottom:0;width:.36em;height:.36em;transform:translate(-50%,40%) rotate(45deg);background:currentColor}
+:is(#skillTabs,#treeSwitch) button[aria-pressed=true] span:after{content:"";position:absolute;inset:auto var(--rule,-1.45em) 0;height:1px;background:linear-gradient(90deg,transparent,currentColor 38%,transparent 50%,currentColor 62%,transparent)}
+#skillTabs button svg{width:1.52em;height:1.52em;stroke-width:1.65}
+#skillTabs button:not([aria-pressed=true]){color:#503d2c}
+#skillTabs button:is([aria-pressed=true],:hover){color:var(--rust)}
+.routes.active .emblem{opacity:.245}
+.emblem .fine{stroke-width:.33}
+.treeBody{display:grid;min-height:0;min-width:0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+#skillViewport{
+ container-type:inline-size;
+ position:relative;margin:.4em 0 .55em;overflow:auto;overscroll-behavior:contain;
+ cursor:grab;scrollbar-width:thin;scrollbar-color:#94613770 transparent;
+ mask-image:linear-gradient(to bottom,var(--topInk,#000),#000 10px,#000 calc(100% - 10px),var(--bottomInk,#000))
+}
+#skillViewport.above{--topInk:transparent}
+#skillViewport.below{--bottomInk:transparent}
+#skillViewport.dragging,#skillViewport.dragging *{cursor:grabbing}
+#skillBoard{
+ --diameter:min(var(--node),6.15cqw,var(--rowHeight,10vh) - 12px);--step:calc(var(--rowHeight,10vh)*var(--zoom));
+ width:max(88%,calc(100% * var(--zoom)));height:calc(var(--step)*5);position:relative;margin-inline:auto
+}
+
+#skillsPanel[data-page=radar] #skillBoard{--step:calc(var(--rowHeight,10vh)*var(--zoom)*1.25);height:calc(var(--step)*4)}
+
+#skillsPanel[data-page=deck] :is(#skillBoard,#skillTabs){column-gap:2%}
+#skillsPanel[data-page=deck] #skillBoard{
+ --diameter:min(var(--node),5.4cqw,var(--rowHeight,10vh) - 12px);
+ width:max(98%,calc(100% * var(--zoom)))
+}
+#routes-4{--stamp:92%}
+#routes-4 .engraving{width:44%;height:44%;top:9%;stroke-width:3.1}
+#routes-4 .skillNode[data-state=ready] .engraving,#routes-4 .skillNode[data-state=installed] .engraving{translate:0 -2%}
+#routes-4 .emblem{opacity:.18}
+#routes-3{margin-top:calc(var(--step)/2)}
+#skillBoard .routes:not(#routes-0){
+ position:sticky;top:min(0px,100% - var(--step)*var(--rows));height:calc(var(--step)*var(--rows));align-self:start
+}
+#skillBoard .skillNode{font-size:calc(1em * var(--zoom));cursor:pointer}
+#routes-0 .emblem{height:78%;top:4%}
+.routes{position:relative;isolation:isolate}
+.routes .emblem{position:absolute;z-index:-1;width:100%;height:94%;left:0;top:3%;color:#84491e;stroke-width:.68;opacity:.19;pointer-events:none}
+.routes>svg:first-child{position:absolute;inset:0;width:100%;height:100%;stroke:#6b4831a6;overflow:visible}
+.routes>svg:first-child path{vector-effect:non-scaling-stroke;stroke-width:1.15;transition:stroke .24s}
+.routes>svg:first-child .tie{stroke:#94664594}
+.routes>svg:first-child .joint{stroke:none;fill:#775339}
+.routes>svg:first-child .joint.lit{fill:#a44524}
+.routes>svg:first-child .tie+.joint{stroke:#a27551;fill:#f8e8d2}
+.routes>svg:first-child .lit{stroke:#b55b34;stroke-width:1.6}
+.routes>svg:first-child :is(.traced,.near){stroke:#833416;stroke-width:1.8}
+#skillsPanel .skillNode{
+ --face:url(#skillSlate);--ink:#fff8e9;--accent:#f7d9a7;
+ position:absolute;transform:translate(-50%,-50%);width:calc(var(--diameter)*var(--zoom));height:calc(var(--diameter)*var(--zoom));outline:none
+}
+#skillsPanel .skillNode[data-state=locked]{--face:url(#skillAsh);--ink:#fff8ec;--accent:#ffefd6}
+#skillsPanel .skillNode[data-state=installed]{--face:url(#skillCopper);--accent:#fff2d9}
+#skillsPanel .skillNode[data-state=ready]{--face:url(#skillMarine);--accent:#ffe0af}
+.medallion{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink);pointer-events:none}
+.seal{position:absolute;inset:0;display:block;overflow:visible;width:100%;height:100%;stroke:none}
+.face{fill:var(--face);stroke:#fff9ea;stroke-width:2.45;filter:drop-shadow(0 1px 1.3px #4e2b1490)}
+.skillNode[data-state=locked] .face{stroke:#fbecd6;stroke-width:1.7}
+.bearing{fill:var(--rust);opacity:0}
+.engraving{position:relative;display:block;width:54%;height:54%;stroke-width:2.65}
+.engraving .inlay{stroke:var(--accent)}
+#routes-2 .engraving{width:47%;height:47%}
+/* The little diamond sits on the lower edge of each silhouette. */
+#routes-0{--stamp:94%}
+#routes-1{--stamp:91%}
+#routes-1 .engraving{width:50%;height:50%}
+#routes-2{--stamp:96%}
+#routes-3{--stamp:92%}
+.skillNode:is([data-state=installed],[data-state=ready]) .engraving{translate:0 -6%}
+.medallion i:empty,.skillNode.charging .medallion i{display:none}
+.medallion i:not(:empty){
+ position:absolute;left:50%;top:var(--stamp);transform:translate(-50%,-50%);
+ display:grid;place-items:center;width:clamp(12px,33%,28px);aspect-ratio:1;color:#fff8e8
+}
+.medallion i:not(:empty):before{
+ content:"";position:absolute;inset:13%;transform:rotate(45deg);border-radius:1px;
+ background:#234656;border:1px solid #fff6df;box-shadow:1px 1px 2px #52351c66
+}
+.skillNode[data-state=installed] i:not(:empty):before{background:#fff9ea;border-color:#bd744d}
+.skillNode[data-state=installed] i{color:#903817}
+.medallion i svg{position:relative;width:72%;height:72%;stroke-width:3.2}
+#skillsPanel .skillNode:focus-visible{outline:0}
+.skillNode[aria-pressed=true] .bearing{opacity:1}
+.skillNode:is([aria-pressed=true],:hover) .face{stroke:#fffbef;filter:drop-shadow(0 0 1px #823915) drop-shadow(0 1px 6px #b15524b3)}
+.skillNode:focus-visible .bearing{opacity:1;fill:#1a3643}
+.skillNode.charging .face{stroke:#fff6ae;stroke-width:4;stroke-dasharray:var(--traced) 100}
+
+.skillNode:is(:hover,:focus-visible),.routes:has(.skillNode:is(:hover,:focus-visible)){z-index:1}
+.skillDetail{
+ --accent:var(--rust);display:grid;position:relative;align-items:center;
+ margin:0 1%;padding:.7em 0 0;column-gap:1.2em;
+ grid-template-columns:16% 1fr 32%;grid-template-rows:1.9em 2.6em 1.5em 2.45em;
+ grid-template-areas:"art name effect" "art info info" "need need need" "cost cost buy"
+}
+.skillDetail:before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,#70472690 18% 82%,transparent)}
+.skillDetail:after{content:"";position:absolute;top:-3px;left:50%;width:7px;height:7px;background:#895f3a;transform:translateX(-50%) rotate(45deg)}
+.skillDetail[data-state=locked]{--accent:#635951}
+#skillArt{grid-area:art;position:relative;display:grid;place-items:center;height:100%;color:var(--accent)}
+.blueprint{position:absolute;display:block;width:100%;height:100%;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.blueprint .plateFill{fill:#f5e3bf}.blueprint .fine{stroke-width:1.4}.blueprint .guides{stroke-width:1;opacity:.6}
+#skillName{grid-area:name;font-size:1.38em;white-space:nowrap}
+#skillEffect{grid-area:effect;text-align:right;color:var(--accent);font-size:1.06em;font-weight:600}
+#skillInfo{grid-area:info;align-self:start;margin:0;color:#49372d;font:normal 1em/1.3 "Segoe UI",Arial;text-wrap:pretty}
+#skillNeed{grid-area:need;gap:.42em;font-size:.94em;color:#604b3b;justify-content:center}
+#skillsPanel #skillNeed button{height:1.4em;width:auto;text-decoration:underline;text-underline-offset:2px;color:var(--ink)}
+#skillsPanel #skillNeed button:hover{color:var(--rust)}
+#skillCost{grid-area:cost;justify-content:space-between;padding:.34em 0 .52em;background:linear-gradient(90deg,var(--accent) var(--paid),#70553645 var(--paid)) left bottom/100% 2px no-repeat}
+#skillMaterial{gap:.5em}#skillMaterial svg{width:1.4em;height:1.4em}#skillStock{font-weight:600}
+#skillsPanel #skillBuy,.holdTime{grid-area:buy;justify-content:center;font-size:1em}
+#skillsPanel #skillBuy{display:flex;gap:.45em;align-items:center;width:100%;height:100%;color:var(--accent)}
+#skillBuy svg{width:1.25em;height:1.25em}
+#skillsPanel #skillBuy:disabled{color:#5b493a;transition:none}
+#skillsPanel .skillDetail[data-state=installed] #skillBuy{color:var(--accent)}
+#skillsPanel #skillBuy:enabled{background:#934121;color:#fff6e7;clip-path:polygon(0 50%,5% 0,95% 0,100% 50%,95% 100%,5% 100%)}
+#skillsPanel #skillBuy:enabled:hover{background-color:#ab512c}
+#skillsPanel #skillBuy.charging{background:linear-gradient(90deg,#783410 var(--progress),#ad6747 var(--progress));transition:none}
+#skillBuy.charging>*{opacity:0}
+.holdTime{text-align:center;pointer-events:none;z-index:1;color:white}
+body:has(#skillsPanel[open]) #collect{visibility:hidden}
+#radio[data-obscured]{visibility:hidden}
+/* Leave the radar and the engine controls usable below the wider chart. */
+body:has(#skillsPanel[open]) #helm{
+ --chart:min(9vw,210px);left:.5vw;bottom:1.3vh;transform-origin:left bottom;transform:scale(.81)
+}
+@media(max-height:795px){
+ body:has(#skillsPanel[open]) #helm{--chart:min(10.3vw,210px);transform:scale(.7)}
+}
+@media(max-height:665px){
+ body:has(#skillsPanel[open]) #helm{--chart:min(12vw,210px);transform:scale(.6)}
+}
+@media(max-width:1150px),(max-height:680px){
+ #skillsPanel{--node:clamp(38px,min(4vw,7vh),46px)}
+ .engraving{stroke-width:2.95}
+}
+@media(max-height:600px){
+ #skillsPanel{height:clamp(415px,(100vh - 168px)/.9,500px);transform:scale(.9)}
+}
+@media(prefers-reduced-motion:no-preference){
+ /* Keep ink and controls at full size while the sheet opens between the rolls. */
+ #skillsPanel[open]{--unroll:.68s cubic-bezier(.32,.06,.24,1)}
+ #skillsPanel[open] .treeWindow{animation:unroll var(--unroll)}
+ #skillsPanel[open] .paperRoll{animation:paperCurl var(--unroll)}
+ .blueprint{animation:revealPlan .22s ease-out}
+
+ .medallion{transition:transform .18s ease-out}
+ .skillNode:hover .medallion{transform:scale(1.06)}
+ .skillNode.unlocked .medallion{animation:installPulse .7s ease-out}
+ /* Each roll travels twelve diameters from the centre of the opening seam. */
+ @keyframes unroll{from{clip-path:inset(calc(var(--roll)*12.5) 0)}}
+ @keyframes paperCurl{from{transform:translateY(var(--travel)) scaleY(1.38)}}
+ @keyframes revealPlan{from{opacity:0;transform:translateY(4px)}}
+ @keyframes installPulse{30%{transform:scale(1.15);filter:drop-shadow(0 0 15px #f79b4c)}}
+}

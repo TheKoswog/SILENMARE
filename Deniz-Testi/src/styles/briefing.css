@@ -1,0 +1,98 @@
+:root{--hud-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='152' height='83'%3E%3Cfilter id='f'%3E%3CfeTurbulence baseFrequency='.13 .37' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23f)' opacity='.9' d='M0 0h152v83H0z'/%3E%3C/svg%3E");}
+#oswoDispatch{
+ position:fixed;left:0;top:max(12vh,var(--radio-bottom,65px));z-index:2;
+ display:grid;gap:7px;pointer-events:none;
+ width:min(260px,93vw);color:#f4ebda;text-shadow:0 1px 4px #000;
+ filter:drop-shadow(0 3px 8px #02050ab3)
+}
+#briefingInvite{pointer-events:auto}
+/* Only the voice card yields to the receiver. The objective and engine
+   alarm follow the receiver's measured lower edge, even during playback. */
+#oswoDispatch [hidden],#briefingInvite:not([hidden],.checkIn)+#oswoTask,body:is(.clean,.inPull) #oswoDispatch,
+body:has(:is(#panel,#skillsPanel,#crewPanel):not([hidden])) #oswoDispatch,
+body:has(:is(#rxPlayback,#foundCrew,#crewLine):not([hidden])) #briefingInvite,
+body:has(#rxQueue:not([hidden])) #briefingInvite:not(.checkIn){display:none}
+#oswoTask{
+ --accent:#efca89;display:flex;align-items:center;position:relative;isolation:isolate;
+ gap:11px;padding:8px 31px 9px 11px;width:min(250px,92vw);
+ border-left:2px solid var(--accent);
+ background:linear-gradient(90deg,#101e24f7,#0c161eeb 50%,#09131ccb 82%,transparent)
+}
+#oswoTask:before{content:'';position:absolute;inset:0;z-index:-1;background:var(--hud-grain);opacity:.11;mask-image:linear-gradient(90deg,#000,transparent)}
+#oswoTask:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#e6be793a,transparent 34%),linear-gradient(90deg,#e6be7970,transparent 87%) top/100% 1px no-repeat}
+#oswoTask img{width:33px;height:33px;flex:none;filter:drop-shadow(0 2px 3px #0007)}
+.taskBody{flex:1}
+.taskHeader{display:flex;align-items:center;justify-content:space-between;color:var(--accent);font:12px/1 Bahnschrift,Arial}
+#taskStatus{font:600 10px "Segoe UI",Arial;letter-spacing:1.65px;text-transform:uppercase}
+#taskCount{font-variant-numeric:tabular-nums;letter-spacing:.6px}
+#taskObjective{display:block;font:500 14px/1.55 "Segoe UI",Arial;color:#f8f5eb}
+.taskTrack{height:2px;background:#c7dbe335;margin-top:4px;position:relative}
+.taskTrack i{display:block;height:100%;background:var(--accent);width:calc(var(--progress)*100%);box-shadow:0 0 6px #e5bc7366;transition:width .45s ease-out}
+.taskTrack:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#111e25 calc(10% - 2px) 10%)}
+#oswoTask.complete{--accent:#9ce0c9}
+.taskRoll{display:none}
+@media(prefers-reduced-motion:no-preference){
+ #oswoTask.unfolding{clip-path:inset(-7px calc(100% - var(--unroll) - 7px) -7px 0)}
+ .unfolding .taskRoll{
+  display:block;position:absolute;z-index:1;left:calc(var(--unroll) - 7px);width:13px;inset-block:-2px;
+  background:linear-gradient(90deg,#573b23,#d7b477 24%,#ffe3aa 44%,#b7894e 73%,#463423);
+  border-radius:2px;box-shadow:-4px 0 8px #000b;
+  opacity:clamp(0%,calc((100% - var(--unroll))*8),100%)
+ }
+ .taskRoll:before,.taskRoll:after{
+  content:'';position:absolute;inset:-3px -2px auto;height:5px;border-radius:2px;
+  background:linear-gradient(90deg,#3b2a1d,#ceac74 35%,#725139 76%,#33261d)
+ }
+ .taskRoll:after{inset:auto -2px -3px}
+ .unfolding .taskBody:after{
+  content:'';position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(90deg,transparent calc(var(--unroll) - 62px),#e4bc743d calc(var(--unroll) - 14px),#110b04a8 var(--unroll))
+ }
+}
+.shipSubtitle:not([hidden]){
+ position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:max(14vh,115px);
+ width:min(630px,90vw);padding:0 8px 8px;text-wrap:balance;pointer-events:none;text-align:center;
+ font:500 clamp(16px,1.34vw,21px)/1.35 "Segoe UI",Arial;color:#fff7e9;
+ text-shadow:0 1px 2px #000,0 1px 4px #05101aab
+}
+.shipSubtitle small{display:block;margin-bottom:5px;font:600 11px Bahnschrift,Arial;letter-spacing:2px;color:#f3d39b;text-transform:uppercase}
+body:is(.clean,.inPull) .shipSubtitle:not([hidden]){display:none}
+@media(max-width:650px){.shipSubtitle:not([hidden]){bottom:32vh}}
+@keyframes taskArrival{from{opacity:0;clip-path:inset(0 80% 0 0)}to{clip-path:inset(0)}}
+.vossCard,.vossCard button{display:flex;align-items:center;position:relative}
+.vossCard{height:54px;isolation:isolate}
+.vossCard:before,.vossCard:after{
+ content:'';position:absolute;inset:0;z-index:-1;
+ background:linear-gradient(95deg,#59415eeb,#27232cf5 24%,#13171de8 66%,#0b1017cf 90%,transparent);
+ clip-path:polygon(0 11%,4% 2%,11% 6%,23% 0,45% 4%,74% 2%,100% 6%,99% 44%,100% 97%,83% 94%,62% 98%,29% 96%,13% 100%,0 94%,1% 60%)
+}
+.vossCard:after{background:var(--hud-grain);opacity:.3;mask-image:linear-gradient(90deg,#000,transparent)}
+.vossCard button{height:100%;padding:0;background:none;color:#e7c996;text-shadow:inherit;border-radius:2px}
+.vossCard button:focus-visible{outline:1px solid #d5be91;outline-offset:1px}
+#briefingListen{flex:1;gap:8px;padding-left:4px;justify-content:flex-start;text-align:left}
+#briefingListen img{object-fit:cover;object-position:center 24%;mask-image:radial-gradient(ellipse closest-side,#000 66%,transparent 113%)}
+#briefingListen strong{display:block;font:18px/1.15 Georgia,serif;color:#f4eee3}
+#briefingListen small{
+ display:block;margin-top:2px;padding-top:2px;white-space:nowrap;font:11px/1.25 Georgia,serif;
+ background:linear-gradient(90deg,#cfbb9177,transparent) top left/100% 1px no-repeat
+}
+#briefingListen svg{margin-left:auto;fill:currentColor;stroke:none;width:13px;height:13px}
+#briefingDismiss{width:30px;justify-content:center;color:#b2ada6;font:18px Georgia}
+#briefingInvite button:hover,#briefingListen:hover strong{color:#fff;filter:drop-shadow(0 0 4px #ecc79363)}
+.dispatchTrack{position:absolute;bottom:2px;left:9px;right:13px;height:1px;pointer-events:none}
+.dispatchTrack i{display:block;height:100%;background:#e0bc81;transform:scaleX(0);transform-origin:left}
+.vossMeter{
+ display:flex;align-items:center;gap:2px;height:12px;position:absolute;bottom:6px;left:18px;
+ pointer-events:none;filter:drop-shadow(0 1px 2px #000)
+}
+.vossMeter i{background:#e4be7f;display:block;width:2px;height:100%;transform:scaleY(.12);transition:transform .06s linear}
+@media(max-width:650px){
+ #oswoDispatch{top:max(18vh,var(--radio-bottom,80px));width:min(245px,93vw)}
+ #taskObjective{font-size:14px}
+ .vossCard{height:48px}
+ #briefingListen{gap:6px}
+ #briefingListen img{width:39px;height:43px}
+ body:has(:is(#cargoList,#options):not([hidden])) #oswoDispatch{display:none}
+}
+@media(prefers-reduced-motion:reduce){#oswoTask,.taskTrack i{animation:none;transition:none}}
+@media(prefers-reduced-motion:reduce){.vossMeter i{transition:none;transform:scaleY(.45)!important}}

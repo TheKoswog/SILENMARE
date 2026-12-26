@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SILENMARE · Güverte ve kış denizi</title>
+<style>
+:root{color-scheme:dark;--brass:#edc88c}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 28% 0%,#192d39,transparent 66%),#081117;color:#f5f3ec;font:15px/1.42 "Segoe UI",sans-serif}
+main{width:min(94vw,1480px,max(720px,calc((100vh - 290px)*16/9)));margin:0 auto;padding:clamp(18px,3.4vh,38px) 0 20px}
+header,footer,nav{display:flex;align-items:center;gap:1rem}
+header,footer{justify-content:space-between}
+small{color:var(--brass);letter-spacing:2.6px;font:600 11px Bahnschrift,sans-serif}
+h1{margin:4px 0;font:normal clamp(25px,3vw,38px)/1.18 Georgia,serif}
+a{color:#e3ecf1;text-underline-offset:4px}
+header a{background:var(--brass);color:#101d22;text-decoration:none;font:600 15px Bahnschrift,sans-serif;padding:13px 20px;border-radius:3px}
+header a:hover{background:#ffdda9}
+figure{margin:14px 0 0}
+figure img{width:100%;aspect-ratio:16/9;display:block}
+figcaption{color:#c2d3da;padding:11px 0 14px;font-size:14px}
+nav{display:grid;grid-template-columns:repeat(9,1fr);gap:9px}
+button{cursor:pointer;position:relative;isolation:isolate;overflow:hidden;padding:0;text-align:left;border:0;color:white;background:#111b20;font:600 14px Bahnschrift,sans-serif;height:58px}
+button img{object-fit:cover;position:absolute;width:100%;height:100%;inset:0;opacity:.58;z-index:-1}
+button span{display:flex;align-items:flex-end;padding:9px;height:100%;background:linear-gradient(transparent,#040a0ede)}
+button:hover img,button[aria-pressed=true] img{opacity:1}
+button[aria-pressed=true]{color:var(--brass);outline:1px solid;outline-offset:2px}
+footer{font-size:13px;color:#94aab5;margin-top:18px}
+@media(max-width:960px){
+header,footer{flex-wrap:wrap;gap:8px}
+nav{grid-template-columns:repeat(3,1fr)}
+button{font-size:12px}
+header a{font-size:14px;padding:10px 14px}}
+</style>
+<main>
+<header><div><small>OSWO MARINER &nbsp; / &nbsp; B-650</small><h1>Güverte ve kış denizi</h1></div>
+<a href="tests/pages/Guverte-Testi.html">Güvertede dene &nbsp; ↗</a></header>
+<figure><a id="large" href="media/screenshots/Deck/oswo-landing.jpg"><img id="photo" src="media/screenshots/Deck/oswo-landing.jpg" alt="Güvertede yükleme"></a>
+<figcaption aria-live="polite"></figcaption></figure>
+<nav aria-label="Görünüm seç"></nav>
+<footer><span>Oyun içi test görüntüleri &nbsp; · &nbsp; Geçiş için ← →</span><a href="Karsilastirma.html">İki denizi karşılaştır</a><a href="index.html">Sefere çık</a></footer>
+</main>
+<script>
+const shots=[
+ ['landing','Vinç','Vinç kolundaki makara yükü küpeşteden aşırıyor. Halatlar malzeme ambar tabanına oturduktan sonra geri sarılıyor.'],
+ ['steam','Buhar','Kapaklar aralanırken contanın uçlarından hafif buhar çıkıyor. Kapanırken daha hafif bir tıslama duyuluyor.'],
+ ['drop','Denize atma','Bakır kablo makarası ve halat denize atılıyor. Suya çarpan yükün ağırlığı ve hızı sıçramayı belirliyor.'],
+ ['hold','Ambar','05 ve 06 numaralı kapaklar açık. İçerideki malzemeler ambarın doluluğuna göre yerleşiyor.'],
+ ['full','Tam yük','Malzemeler ince ahşap takozlara oturuyor. Çapraz halatlar güvertedeki metal halkalara bağlı.'],
+ ['stern','Kıç izi','Pervanenin arkasında iki yana açılan köpük, rüzgârın ve akıntının etkisiyle parça parça dağılıyor.'],
+ ['snow','Kış fırtınası','Rüzgâr kar tanelerini savururken bulutların üst katmanı daha hızlı ilerliyor.'],
+ ['sun','Gün batımı','Alçalan güneş bulutların ince kenarlarını aydınlatıyor.'],
+ ['moon','Gece seyri','Ayın aydınlık yüzü güneşin yönüne dönüyor. Karanlıkta kraterler ve koyu düzlükler belirginleşiyor.']
+]
+const nav=document.querySelector('nav'),photo=document.querySelector('figure img')
+let index=0
+function select(i){
+ index=(i+shots.length)%shots.length
+ const [id,title,text]=shots[index]
+ photo.src='media/screenshots/Deck/oswo-'+id+'.jpg'
+ document.getElementById('large').href=photo.src
+ photo.alt=title
+ document.querySelector('figcaption').textContent=text
+ Array.from(nav.children).forEach((button,j)=>button.setAttribute('aria-pressed',String(index===j)))
+}
+shots.forEach(([id,title],i)=>{
+ const b=document.createElement('button')
+ b.innerHTML='<img alt="" src="media/screenshots/Deck/oswo-'+id+'.jpg"><span>'+title+'</span>'
+ b.onclick=()=>select(i)
+ nav.append(b)
+})
+document.addEventListener('keydown',e=>{
+ if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return
+ e.preventDefault()
+ select(index+(e.key==='ArrowLeft'?-1:1))
+ if(nav.contains(document.activeElement))nav.children[index].focus()
+})
+select(0)
+</script>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SILENMARE · Ses stüdyosu</title>
+<link rel="stylesheet" href="studio.css">
+<main>
+ <header><b><img src="/silenmare.png" width="114" height="38" alt="SILENMARE" style="object-fit:contain;vertical-align:middle"> <span> / </span> ELEVENLABS</b><span>Yerel stüdyo</span></header>
+ <h1>Ses stüdyosu</h1>
+ <section>
+  <form id="create">
+   <div class="tabs">
+    <button id="effect" type="button" aria-pressed="true">Ses efekti</button>
+    <button id="speech" type="button" aria-pressed="false">Konuşma</button>
+   </div>
+   <div id="fx">
+    <label for="preset">Sahne</label><select id="preset"></select>
+    <div class="settings">
+     <label>Süre (sn) <input type="number" id="duration" min=".5" max="30" step=".5" value="12"></label>
+     <label><input type="checkbox" id="loop" checked> Kesintisiz döngü</label>
+    </div>
+   </div>
+   <div id="tts" hidden>
+    <label for="voice">ElevenLabs sesi</label><select id="voice"></select>
+    <button id="retry" type="button">Sesleri yenile</button>
+   </div>
+   <label for="text" id="caption">Ses tarifi</label>
+   <textarea id="text" maxlength="1000" required rows="5"></textarea>
+   <p>Üretim, ElevenLabs hesabındaki kredileri kullanır.</p>
+   <button id="generate" type="submit">Ses üret</button>
+   <p id="status" role="status"></p>
+  </form>
+  <aside>
+   <h2>Kayıtlar</h2>
+   <p>MP3 dosyaları SEA içindeki <strong>sesler</strong> klasörüne kaydedilir.</p>
+   <audio id="player" controls hidden></audio>
+   <div id="list"></div>
+  </aside>
+ </section>
+</main>
+<script src="studio.js"></script>
+</html>

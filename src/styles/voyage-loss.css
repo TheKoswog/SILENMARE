@@ -1,0 +1,100 @@
+@font-face{
+ font-family:Cinzel;
+ src:url("../../assets/fonts/cinzel-latin-500.woff2") format("woff2");
+ font-weight:500;
+ font-display:swap;
+}
+#voyageLoss{
+ position:fixed;inset:0;margin:0;max-width:none;max-height:none;width:100%;height:100%;
+ border:0;padding:0;background:#000;color:#fff;text-align:center;
+}
+#voyageLoss::backdrop{background:#000}
+#voyageLoss[open]{display:grid;place-items:center}
+.lossReport{width:min(94vw,820px);padding:4vh 0}
+.devourMark{
+ display:block;margin:0 auto 3.4vh;width:clamp(110px,21vh,198px);
+ filter:grayscale(1);opacity:.62;
+}
+#lossTitle{
+ font:500 clamp(36px,min(11.3vw,11.2vh),110px)/1.18 Cinzel,Georgia,serif;
+ margin:0;text-transform:uppercase;letter-spacing:.095em;text-indent:.095em;
+ background:linear-gradient(#b5b5b5 4%,#fff 39%,#f5f5f5 60%,#999 98%);
+ background-clip:text;color:transparent;
+}
+@media(forced-colors:active){#lossTitle{color:CanvasText;background:none}}
+#lossDetail{
+ margin:2vh auto 0;text-wrap:balance;
+ font:italic clamp(16px,2.25vh,22px)/1.4 Georgia,serif;color:#c4c4c4;
+}
+#lossSummary{
+ display:flex;align-items:center;justify-content:center;gap:14px;margin:3.5vh auto 0;
+ font:400 clamp(13px,1.75vh,16px)/1.35 "Segoe UI",Arial;color:#a3a3a3;
+}
+#lossSummary s{
+ position:relative;text-decoration:none;margin-left:14px;color:#ff5151;text-transform:uppercase;
+ letter-spacing:.15em;font:600 .86em/1.4 Bahnschrift,Arial;
+}
+#lossSummary s:before,#lossSummary s:after{content:"";position:absolute;background:#fa3333}
+#lossSummary s:before{
+ width:6px;height:6px;border-radius:50%;top:calc(50% - 3px);left:-14px;
+ box-shadow:0 0 9px #ff2525;
+}
+#lossSummary s:after{
+ top:55%;left:-6%;width:110%;height:1px;transform-origin:left;transform:rotate(-5deg);
+}
+#lossSummary span{border-left:1px solid #363636;padding-left:14px}
+#restartVoyage{
+ --fill:0;display:inline-flex;align-items:center;justify-content:center;gap:14px;
+ width:auto;max-width:100%;height:auto;margin:7vh auto 0;padding:8px 12px;
+ border:0;color:#fff;background:transparent;font:500 15px/1.25 "Segoe UI",Arial;
+}
+#restartVoyage:focus-visible{outline:1px solid #555;outline-offset:3px}
+.restartDial{
+ display:grid;place-items:center;position:relative;width:47px;height:47px;flex:none;
+}
+.restartDial svg{position:absolute;width:100%;height:100%;stroke-width:2.2}
+.restartTrack{stroke:#555}
+#restartVoyage:hover .restartTrack{stroke:#929292}
+.restartArc{
+ stroke:#ff3535;stroke-width:3;stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--fill));
+ transform:rotate(-90deg);transform-origin:center;
+}
+.restartTip{
+ fill:#ff3838;stroke:none;opacity:0;transform-origin:center;transform:rotate(calc(var(--fill)*360deg));
+ filter:drop-shadow(0 0 3px #ff1414);
+}
+#restartVoyage.holding .restartTip{opacity:1}
+#restartVoyage.holding .restartArc{filter:drop-shadow(0 0 3px #ff141488)}
+#restartTime{font:500 12px Bahnschrift,Arial;font-variant-numeric:tabular-nums}
+.restartSignal{display:none}
+#restartVoyage.reconnecting{cursor:wait;outline:none}
+.reconnecting .restartSignal{display:inline}
+.reconnecting .restartArc{stroke-dasharray:.27 .73}
+.reconnecting .restartTrack{stroke:#492121}
+@media(max-height:510px){
+ .devourMark{width:22vh;margin-bottom:2vh}
+ #restartVoyage{margin-top:4vh}
+}
+@media(prefers-reduced-motion:no-preference){
+ .reconnecting .restartArc{animation:radioSweep 1.1s linear infinite}
+ .reconnecting .restartSignal path{animation:radioPing .8s ease-out infinite}
+ .reconnecting .restartSignal path:last-child{animation-delay:.14s}
+ @keyframes radioSweep{to{transform:rotate(270deg)}}
+ @keyframes radioPing{0%,100%{opacity:.15}40%{opacity:1}}
+ .devourMark{animation:lossAppear 1.65s .2s both}
+ #lossTitle{animation:deathReveal 2.1s cubic-bezier(.16,.75,.23,1) both}
+ #lossDetail{animation:lossAppear 1s .8s both}
+ #lossSummary{animation:lossAppear .8s 1.2s both}
+ #lossSummary s:before{animation:lostPulse 1.65s ease-in-out infinite}
+ #lossSummary s:after{animation:strikeThrough .33s 1.55s ease-out both}
+ #restartVoyage{animation:lossAppear .8s 1.55s both}
+ @keyframes strikeThrough{from{transform:rotate(-5deg) scaleX(0)}}
+ @keyframes lostPulse{50%{opacity:.14}}
+ @keyframes lossAppear{from{opacity:0}}
+ @keyframes deathReveal{
+  0%{opacity:0;filter:blur(20px);transform:scale(1.36,1.06);text-shadow:0 0 32px #d22222}
+  25%{opacity:.72;filter:blur(4px);transform:scale(1.07);text-shadow:0 0 20px #9b1717}
+  56%{opacity:1;filter:blur(0);transform:scale(.996);text-shadow:0 0 14px #ffffff36}
+  100%{opacity:1;filter:blur(0);transform:scale(1);text-shadow:none}
+ }
+}

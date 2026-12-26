@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="320" height="240">
+ <defs>
+  <linearGradient id="iron">
+   <stop stop-color="#465459"/><stop offset=".14" stop-color="#aab5b6"/><stop offset=".3" stop-color="#eef1e7"/>
+   <stop offset=".6" stop-color="#97a6ab"/><stop offset=".86" stop-color="#4b5c64"/><stop offset="1" stop-color="#aab4b1"/>
+  </linearGradient>
+  <linearGradient id="edge" x2=".25" y2="1">
+   <stop stop-color="#fffbea"/><stop offset=".52" stop-color="#bfc6c2"/><stop offset="1" stop-color="#69787c"/>
+  </linearGradient>
+  <linearGradient id="leather" x2=".4" y2="1">
+   <stop stop-color="#e5b77c"/><stop offset=".3" stop-color="#b08051"/><stop offset="1" stop-color="#553825"/>
+  </linearGradient>
+  <linearGradient id="wire">
+   <stop stop-color="#64321d"/><stop offset=".18" stop-color="#d38247"/><stop offset=".35" stop-color="#ffda99"/>
+   <stop offset=".55" stop-color="#cd753b"/><stop offset=".86" stop-color="#843e20"/><stop offset="1" stop-color="#ca825b"/>
+  </linearGradient>
+  <linearGradient id="enamel" x2=".13" y2="1">
+   <stop stop-color="#b75c41"/><stop offset=".16" stop-color="#934432"/><stop offset="1" stop-color="#5b271e"/>
+  </linearGradient>
+  <linearGradient id="blue" x2=".85" y2=".35">
+   <stop stop-color="#466677"/><stop offset=".25" stop-color="#a5cbce"/><stop offset=".49" stop-color="#7199a3"/><stop offset="1" stop-color="#385666"/>
+  </linearGradient>
+  <linearGradient id="gunmetal" x2=".38" y2="1">
+   <stop stop-color="#17242a"/><stop offset=".24" stop-color="#59666a"/>
+   <stop offset=".52" stop-color="#29353b"/><stop offset=".9" stop-color="#10181f"/><stop offset="1" stop-color="#495457"/>
+  </linearGradient>
+  <linearGradient id="brass">
+   <stop stop-color="#53381b"/><stop offset=".33" stop-color="#ffdb8e"/><stop offset=".68" stop-color="#ad7634"/><stop offset="1" stop-color="#513019"/>
+  </linearGradient>
+  <g id="rim" fill="none">
+   <circle r="27" stroke-width="14" stroke-dasharray="9.42 7.545"/>
+   <circle r="21" stroke-width="14"/>
+  </g>
+  <g id="bolt">
+   <circle r="3.1" fill="#1f2a30"/><path d="M-2 2q2 2 4 0" fill="none" stroke="#d5d4bf" stroke-width="1.25"/>
+  </g>
+  <path id="coil" d="M21 0q18 8 38 0" fill="none" stroke="#562611" stroke-width="1.6"/>
+  <g id="bight" fill="none">
+   <ellipse rx="27" ry="14" stroke="#533923" stroke-width="12"/>
+   <ellipse rx="27" ry="14" stroke="url(#leather)" stroke-width="9.5"/>
+   <ellipse rx="27" ry="14" stroke="#ffe2a5" stroke-width="8" stroke-dasharray="2 4" opacity=".68"/>
+  </g>
+  <g id="latch">
+   <path d="M0 0h7v14H0z" fill="#222c2e"/><path d="M1 1h6v10H1z" fill="url(#edge)"/><path d="M1 5h6v3H1z" fill="#5a5750"/>
+  </g>
+  <path id="drop" d="M0-13Q-4-6-8 1a9 9 0 1 0 16 0Z"/>
+ </defs>
+ <!-- Provision bag -->
+ <g transform="translate(1 0) rotate(-8 40 40)">
+  <path fill="url(#leather)" stroke="#e0ba83" d="M24 9l15 4 13-5 5 4-8 12c19 18 10 27 19 40l-2 4q-25 7-54-1l-2-3c6-9 5-27 20-40l-9-11Z"/>
+  <path fill="#462a19" opacity=".67" d="M14 65q35 0 36-35l5 16 3-9q5 15 4 20l-8 5 9 4q-30 7-49-1M29 11l9 12-3-10m7 11 4-12 5-2Z"/>
+  <path d="M28 23q14-3 24 0m-24 3q12-3 23 0M17 59l6-21m17-16 2-9" stroke="#ffe2ac" stroke-width="2.5" fill="none"/>
+  <ellipse cx="35" cy="46" rx="10" ry="14" fill="#352619" transform="rotate(33 35 46)"/>
+  <path d="M42 35q-11 4-8 12t-7 10" fill="none" stroke="#ce9f65" stroke-width="2.5"/>
+  <path d="M14 62l3-18m8-24 27 6m-30 40q21 5 38-1" stroke="#42311c" stroke-width="2" stroke-dasharray="4 2" fill="none"/>
+ </g>
+ <!-- Copper bobbin -->
+ <g transform="translate(80) rotate(13 40 40)">
+  <ellipse cx="40" cy="61" rx="29" ry="11" fill="url(#gunmetal)" stroke="#493221" stroke-width="1.8"/>
+  <ellipse cx="40" cy="58" rx="29" ry="11" fill="#546168" stroke="#f7dfaf" stroke-width="1.8"/>
+  <path fill="url(#wire)" d="M20 17h40v38c0 10-40 10-40 0Z"/>
+  <use href="#coil" y="23"/><use href="#coil" y="28"/><use href="#coil" y="33"/><use href="#coil" y="38"/>
+  <use href="#coil" y="43"/><use href="#coil" y="48"/><use href="#coil" y="53"/>
+  <ellipse cx="40" cy="20" rx="29" ry="10" fill="url(#gunmetal)"/>
+  <ellipse cx="40" cy="17" rx="29" ry="10" fill="url(#edge)" stroke="#675442" stroke-width="1.6"/>
+  <path d="M15 19q19 11 48 1" fill="none" stroke="#fff2cc" stroke-width="2"/>
+  <ellipse cx="40" cy="16" rx="11" ry="4" fill="#34424a"/>
+  <path d="M30 59q25 8 37 1l3-7" stroke="#ffa861" stroke-width="3" fill="none"/>
+ </g>
+ <!-- Cantilever toolbox -->
+ <g transform="translate(160) rotate(-6 40 40)">
+  <path d="M24 24V13q0-3 3-3h21q3 0 3 3v11" stroke="#3d3229" stroke-width="5" fill="none"/>
+  <path d="M25 18v-6h26v6" stroke="#b29670" stroke-width="2" fill="none"/>
+  <path fill="url(#enamel)" d="M6 33l8-11h51l9 10v31l-12 4H6Z" stroke="#452e28" stroke-width="2"/>
+  <path fill="#b86750" d="M7 33l7-10h51l-5 10Z"/><path d="M60 33l5-10 9 9v31l-14 4Z" fill="#492827"/>
+  <path d="M6 43h54l14-4" stroke="#271f1d" stroke-width="5" fill="none"/>
+  <path d="M7 33h53l12-3M6 42h54M7 64h53" stroke="#f9c79b" stroke-width="1.6" fill="none"/>
+  <use href="#latch" x="15" y="37"/><use href="#latch" x="44" y="37"/>
+  <path d="M10 36v23m45-22v23M65 36v22" stroke="#2e1e19" stroke-width="2" opacity=".55"/>
+  <path d="M19 24h31m-27 6h13m13 28 5-4M9 53l7-2" stroke="#f2ba79" stroke-width="1.8" fill="none"/>
+  <path d="M24 54h17v5H24z" fill="url(#brass)"/>
+  <path d="M8 55v10h8m35 0h7V55" fill="none" stroke="#adb6b0" stroke-width="4"/>
+ </g>
+ <!-- Field medical case -->
+ <g transform="translate(240) rotate(-9 40 40)">
+  <rect x="25" y="9" width="30" height="16" rx="5" stroke="#424340" stroke-width="5" fill="none"/>
+  <rect x="8" y="22" width="66" height="46" rx="6" fill="url(#gunmetal)" stroke="#373634"/>
+  <rect x="6" y="18" width="62" height="46" rx="6" fill="url(#edge)" stroke="#454138" stroke-width="2"/>
+  <rect x="11" y="24" width="52" height="37" rx="4" fill="none" stroke="#75796e" stroke-width="1.6"/>
+  <path d="M37 29v27M23 42h28" stroke="#922b21" stroke-width="10"/>
+  <path d="M14 20h8m30 0h8" stroke="#5c6664" stroke-width="5"/>
+  <path d="M8 28v-6h6m46 0h6v6M8 54v7h6m46 0h6v-7" stroke="#735c40" stroke-width="4" fill="none"/>
+ </g>
+ <!-- Preserved food -->
+ <g transform="translate(0 80) rotate(-10 40 40)">
+  <path d="M17 16v46c0 11 46 11 46 0V16Z" fill="url(#iron)" stroke="#343d3c" stroke-width="2"/>
+  <path d="M17 24q21 11 46 0v30q-22 10-46 0Z" fill="#4d5b46" opacity=".85"/>
+  <path d="M17 26q21 11 46 0m-46 25q22 10 46 0" stroke="#d5c59a" stroke-width="2" fill="none"/>
+  <path d="M24 42l6-5v3q14-9 26 2-10 10-26 2v4Z" fill="#f6e4bf"/>
+  <ellipse cx="40" cy="16" rx="23" ry="8" fill="url(#edge)" stroke="#464039" stroke-width="2"/>
+  <ellipse cx="40" cy="16" rx="17" ry="4.5" fill="none" stroke="#576461" stroke-width="2"/>
+  <path d="M18 61q22 10 44 0" stroke="#3b4343" fill="none" stroke-width="2"/>
+ </g>
+ <!-- Machined steel gear -->
+ <g transform="translate(120 117) rotate(-13) scale(1 .95)">
+  <use href="#rim" y="6" stroke="#263039"/>
+  <use href="#rim" y="3" stroke="#546267"/>
+  <use href="#rim" stroke="url(#iron)"/>
+  <circle r="26" fill="none" stroke="#4d5351" stroke-width="2"/>
+  <circle r="17" fill="none" stroke="url(#gunmetal)" stroke-width="10"/>
+  <circle r="12" fill="none" stroke="url(#brass)" stroke-width="5"/>
+  <circle r="9" fill="none" stroke="#332c26" stroke-width="2.4"/>
+  <use href="#bolt" y="-21"/><use href="#bolt" y="21"/>
+  <use href="#bolt" x="18" y="-10"/><use href="#bolt" x="-18" y="10"/>
+  <use href="#bolt" x="-18" y="-10"/><use href="#bolt" x="18" y="10"/>
+ </g>
+ <!-- Coiled hawser -->
+ <g transform="translate(199 121) rotate(-14)">
+  <use href="#bight" y="9"/><use href="#bight"/><use href="#bight" y="-9"/>
+  <path d="M-8 2q7 4 16 1v24H-8Z" fill="url(#leather)" stroke="#543820" stroke-width="2"/>
+  <path d="M-6 3v24m6-23v23M6 3v24" stroke="#604026" stroke-width="2.5"/>
+  <path d="M20 7q-7 18-1 26" stroke="#edbc7e" stroke-width="6" fill="none"/>
+ </g>
+ <!-- Accumulator -->
+ <g transform="translate(240 80) rotate(-5 40 40)">
+  <path d="M8 23h62v38l-10 7H8Z" fill="url(#gunmetal)" stroke="#202423" stroke-width="2"/>
+  <path d="M60 29l11-6v37l-11 6Z" fill="#131c1d"/>
+  <path d="M6 24l10-8h52l5 7-12 7H6Z" fill="url(#iron)" stroke="#363433" stroke-width="2"/>
+  <path d="M16 22V11h11v11z" fill="url(#enamel)"/><path d="M50 22V11h11v11z" fill="url(#gunmetal)"/>
+  <path d="M6 30h55v6H6Z" fill="#241f19"/><path d="M10 36h48v4H10z" fill="#bb7033"/>
+  <path d="M38 36 23 54h10l-3 11 15-18h-9Z" fill="#ffda81"/>
+  <path stroke="#dedcc9" stroke-width="3" d="M13 49h9m-4.5-4.5v9M46 49h9"/>
+ </g>
+ <!-- Lubricant tin -->
+ <g transform="translate(0 160)">
+  <path d="M20 16h18v9l14-3 12 12v34H16V25l4-2Z" fill="url(#iron)" stroke="#adb6ae"/>
+  <path d="M20 10h18v9H20z" fill="#b36f38"/>
+  <path d="M45 23v-7h9l8 8v7" fill="none" stroke="#b4bfbc" stroke-width="4"/>
+  <path d="M16 33h48v28H16z" fill="url(#leather)"/>
+  <use href="#drop" x="39" y="47" fill="#282c2c"/>
+  <path d="M18 34h45m-45 27h45" stroke="#f9d399" stroke-width="2"/>
+ </g>
+ <!-- Steel jerrycan -->
+ <g transform="translate(80 160) rotate(6 40 40)">
+  <path d="M16 23h48v47H16Z" fill="#656c51"/>
+  <path d="M14 29 30 15h29l7 12v40l-3 4H17l-3-4Z" fill="url(#edge)" stroke="#d8d6af" stroke-width="1.7"/>
+  <path d="M14 29 30 15h29l7 12v40l-3 4H17l-3-4Z" fill="#59633b" opacity=".66"/>
+  <path d="M30 22h27l-2-5H33Z" fill="#192221"/>
+  <path d="M13 21l12-11" stroke="#cb7945" stroke-width="7"/>
+  <path d="M23 35l35 27m0-27L23 62" fill="none" stroke="#384432" stroke-width="7"/>
+  <path d="M23 33l35 27m0-27L23 60" fill="none" stroke="#bfc19d" stroke-width="3"/>
+  <rect x="33" y="39" width="14" height="16" rx="2" fill="#77805e" stroke="#c0c4a9"/>
+ </g>
+ <!-- Water flask -->
+ <g transform="translate(160 160)">
+  <path d="M31 12h18v10q15 3 15 17v22q0 10-10 10H26q-10 0-10-10V39q0-14 15-17Z" fill="url(#blue)" stroke="#b7dcde" stroke-width="2"/>
+  <rect x="28" y="7" width="24" height="11" rx="2" fill="url(#iron)" stroke="#353e3d" stroke-width="2"/>
+  <path d="M16 32h48v31H16Z" fill="#244355" opacity=".82"/>
+  <use href="#drop" x="40" y="48" fill="#d9f0ee"/>
+  <path d="M18 33h44M18 62h44" stroke="#a8c8ca" stroke-width="2"/>
+  <path d="M29 21q-14 5-14 18v22q0 10 11 10h28q11 0 11-10V38q0-12-14-17" stroke="#243939" stroke-width="2.6" fill="none"/>
+  <path d="M22 39v17m35-22v10" stroke="#dceddc" stroke-width="2.4" opacity=".65"/>
+ </g>
+</svg>

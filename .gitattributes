@@ -1,0 +1,14 @@
+* text=auto
+*.blend binary
+*.glb binary
+*.bin binary
+*.hdr binary
+*.gz binary
+*.ogg binary
+*.mp3 binary
+*.mp4 binary
+*.wav binary
+*.m4a binary
+*.woff2 binary
+/dist/game.js binary
+/Deniz-Testi/dist/game.js binary

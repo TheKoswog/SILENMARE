@@ -1,0 +1,1063 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>SILENMARE · Deniz denemesi</title>
+<meta name="application-name" content="SILENMARE">
+<meta name="description" content="Sail the OSWO Mariner, recover lost cargo and investigate distress calls in a winter sea.">
+<link rel="icon" type="image/png" href="assets/ui/oswo-seal.png">
+<style>
+*{box-sizing:border-box;user-select:none;touch-action:none}
+body{margin:0;overflow:hidden;background:#122536;color:#fff;font:13px Bahnschrift,Arial,sans-serif}
+canvas{position:fixed;inset:0}
+footer{position:fixed;inset:auto 3vw 4vh;display:flex;justify-content:flex-end;pointer-events:none;transition:opacity .5s;z-index:2}
+.hide footer{opacity:0}.hide nav,.hide #touch{pointer-events:none}
+#panel{background:rgba(9,19,28,.76);backdrop-filter:blur(22px);border:1px solid #ffffff24;box-shadow:0 5px 24px #0002;border-radius:14px}
+nav,#touch{display:flex;gap:4px;pointer-events:auto}
+nav,#touch,#clock,#helm{filter:drop-shadow(0 1px 3px #05101ded) drop-shadow(0 0 10px #05101e66)}
+nav button,#touch button{color:white;opacity:.8}
+nav button:hover,#touch button:hover,nav button.on{background:none;opacity:1;color:white}
+nav button.on:after{content:'';width:4px;height:4px;background:white;border-radius:50%;position:absolute;bottom:1px}
+nav button{position:relative}
+button,select{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button{display:grid;place-items:center;height:38px;width:40px;border-radius:10px;transition:background .2s;color:#dde6ed}
+button:hover{background:#ffffff16;color:white}
+#panel button[aria-pressed=true]{background:#ffffff20;color:white}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linejoin:round;stroke-linecap:round}
+#touch{display:none;margin-right:auto}
+#timebox{position:fixed;top:max(16px,3vh);left:50%;transform:translateX(-50%);z-index:3;display:flex;align-items:center;flex-direction:column}
+#clock{display:flex;width:auto;gap:10px;padding:0 14px;border-radius:24px;height:38px}
+#digits{font:500 16px Bahnschrift,Arial;letter-spacing:1px;font-variant-numeric:tabular-nums}
+#clock,#clock:hover{background:none;color:white}
+#clock svg:last-child{width:13px;opacity:.76}
+#clock[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+#panel{margin-top:10px;padding:14px;width:min(368px,96vw)}
+#panel>div,#panel label{display:flex;align-items:center;justify-content:space-between;gap:3px}
+#panel button{width:auto;flex:1;height:57px;font-size:12px;white-space:nowrap;padding:7px 3px;gap:4px}
+#panel svg{width:21px;height:21px}
+#panel input{width:100%;margin:19px 0;accent-color:white;cursor:pointer;height:4px}
+#panel label{border-top:1px solid #ffffff20;padding:11px 5px 0;color:#b8c7d3}
+#rate{color:#f6f8fc;padding:4px}option{background:#132431}
+@media(pointer:coarse){#touch{display:flex}button{width:35px}}
+@media(max-width:360px){button{width:31px}#panel button{font-size:11px}}
+#helm{position:fixed;bottom:4vh;left:3vw;z-index:2;--chart:clamp(174px,12vw,216px);--offset:calc(var(--chart) + 10px);width:calc(var(--offset) + 206px);padding-left:var(--offset);color:#e3edf0;font-variant-numeric:tabular-nums;--gold:#f6c483;--alarm:#ff8069;--tone:#f5f7f3;--level:0%;--heat:0%;filter:drop-shadow(0 2px 3px #01070cbc)}
+#helm #seaChart{width:var(--chart);height:var(--chart);position:absolute;bottom:0;left:0;border-radius:50%;isolation:isolate}
+#helm:has(#seaChart[hidden]){--offset:0px}
+@media(prefers-reduced-motion:no-preference){
+ #helm:has(#seaChart.scanning){transition:padding-left .48s ease-out,width .48s ease-out}
+ #seaChart.scanning:before{
+  content:"";position:absolute;inset:10.8%;border-radius:50%;pointer-events:none;
+  border:1px solid #9bf6ed;box-shadow:0 0 10px #69eee5aa,inset 0 0 12px #69eee588;
+  animation:radarPulse .79s ease-out .28s 2 both
+ }
+ #seaChart.scanning[data-first] svg{animation:radarBoot .65s cubic-bezier(.2,.8,.3,1) .16s both}
+ @keyframes radarBoot{from{opacity:0;transform:translateX(-20%) scale(.38)}to{opacity:1;transform:none}}
+ @keyframes radarPulse{from{transform:scale(.1);opacity:0}20%{opacity:.9}to{transform:scale(1);opacity:0}}
+
+}
+#seaChart>svg{width:100%;height:100%;stroke:none;fill:none;overflow:visible}
+#seaChart text{font:500 12.5px Bahnschrift,"Segoe UI",Arial;letter-spacing:.2px;fill:#eef7fb;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#06182288;stroke-width:2px}
+#seaChart .chartRange{font-size:11.5px;fill:#b2f1e5;letter-spacing:.25px;font-variant-numeric:tabular-nums}
+#seaChart .cargoMarks{fill:#0a2936;stroke:#a5f7e1;stroke-width:1.35}
+#seaChart [data-kind=crate]{stroke:#ffdaa1;fill:#453226}
+#seaChart [data-kind=drum]{stroke:#aecbff;fill:#182a49}
+#seaChart [data-kind=wreck]{stroke:#fff;fill:#455961}
+#seaChart .cargoMarks .echo,#seaChart .cargoMarks .compact g{display:none}
+#seaChart .cargoMarks .compact .echo{display:block;stroke-width:1.7}
+#seaChart .cargoMarks .compact{opacity:.94}
+#seaChart .points text{fill:#e3edf1}
+#seaChart .points .chartNorth{fill:#ffda92;font-weight:600}
+#seaChart .chartContact{animation:transmit 2.1s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes transmit{0%{opacity:.85;transform:scale(.6)}85%,100%{opacity:0;transform:scale(2.1)}}
+@media(prefers-reduced-motion:reduce){#seaChart .chartContact{animation:none}}
+@media(min-width:981px) and (max-width:1640px){
+ body:has(#crewToggle[aria-expanded=true]) #helm{transform-origin:left bottom;transform:scale(.78)}
+}
+@media(min-width:981px) and (max-width:1220px){
+ body:has(#crewToggle[aria-expanded=true]) #helm{transform:scale(.7);left:1.8vw}
+}
+@media(min-width:981px) and (max-width:1340px){
+ body:has(#helmAlerts>:not([hidden])){--raise:50px}
+ body:has(#crewToggle[aria-expanded=true]) #crewDock{bottom:calc(4vh + 96px + var(--raise,0px))}
+ body:has(#crewToggle[aria-expanded=true]) #collect{bottom:calc(262px + 4vh)}
+}
+#helm[data-zone=yellow]{--tone:var(--gold)}
+#helm[data-zone=red],#helm[data-zone=broken]{--tone:var(--alarm)}
+.dial{position:relative;display:grid;grid-template-columns:1fr auto;grid-template-rows:30px 15px 20px;align-items:center;isolation:isolate;text-shadow:0 1px 3px #04101c}
+.dial:before{content:"";position:absolute;z-index:-1;inset:-24px -34px;background:radial-gradient(ellipse closest-side,#03101db8 15%,#04111b82 64%,transparent);pointer-events:none}
+#helm[data-zone=astern]{--tone:#a5d5e8}
+.knotMeter{display:flex;align-items:baseline;gap:5px}
+#speed{font-size:0}
+#speed:before{content:attr(data-speed);color:var(--tone);font:500 30px/1 Bahnschrift,"Segoe UI",Arial;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
+.knotMeter small{color:#d1dee3;font:600 10px Bahnschrift,Arial;letter-spacing:1.2px}
+.bearingReadout{display:flex;align-items:center;gap:5px;font:500 12px/1 Bahnschrift,Arial;letter-spacing:.5px;color:#dae6e9}
+.bearingReadout svg{width:12px;height:12px;fill:var(--gold);stroke:none}
+.switches{display:flex;align-items:center;gap:4px}
+#helm button{background:none;color:inherit;padding:0;border-radius:3px}
+#helm button:focus-visible,#throttle:focus-visible{outline:1px solid #fff9;outline-offset:2px}
+#helm button:hover:not(:disabled){filter:drop-shadow(0 0 3px #fffb);color:#fff}
+#helm kbd{display:grid;place-items:center;color:#e2ebed;min-width:17px;height:16px;padding:1px 3px 0;border:1px solid #b7c9d18c;border-radius:3px;background:#0915219c;font:500 10px/1 Bahnschrift,Arial;letter-spacing:.3px}
+#helm .device{position:relative;width:48px;height:30px;display:flex;align-items:center;justify-content:center;gap:6px}
+#helm .device:is(:hover,:focus-visible) kbd,#helm #boost[aria-pressed=true] kbd{border-color:currentColor;color:inherit}
+.switches:before{content:"";order:1;height:13px;width:1px;background:#cedee450}
+#helm #ignition[aria-pressed=true],#helm #anchor[aria-pressed=true]{color:var(--gold)}
+#helm #ignition[data-state=broken],#helm #ignition[data-state=failed]{color:var(--alarm)}
+#helm #ignition svg{width:17px;height:17px;stroke-width:2}
+#helm #anchor{order:2}
+#helm #anchor svg{width:19px;height:19px;stroke-width:1.9;overflow:visible}
+#anchor .depth{opacity:0;stroke-width:1.6;transform:rotate(-90deg);transform-origin:center;stroke-dasharray:100;stroke-dashoffset:calc(100 - 100 * var(--fall,0))}
+#anchor[data-phase=falling] .depth{opacity:.85}
+#anchor[data-phase=falling] g{transform:translateY(calc(var(--fall) * 4px - 4px))}
+#anchor[data-phase=set] .depth{animation:anchorLock .5s ease-out both}
+#anchor[data-phase=set] g{animation:anchorBite .46s ease-out;transform-origin:50% 14%}
+@keyframes anchorLock{from{opacity:.95;transform:scale(.94)}to{opacity:0;transform:scale(1.3)}}
+@keyframes anchorBite{0%{transform:translateY(3px)}32%{transform:translateY(-1px) rotate(-9deg)}72%{transform:rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){#anchor[data-phase=set] :is(.depth,g){animation:none}}
+#helm .device span{position:absolute;right:0;bottom:100%;white-space:nowrap;font:500 12px Bahnschrift,Arial;opacity:0;pointer-events:none;padding:4px 7px;background:#08141fe0;border-radius:3px}
+#helm .device:is(:hover,:focus-visible,:disabled) span,#helm #ignition[data-state=failed] span{opacity:1}
+#helm:has(#anchor:hover,#anchor:focus-visible) #ignition span,#helm:has(#helmAlerts>:not([hidden])) .device span{opacity:0}
+#ignition[aria-busy=true]:after{content:"";position:absolute;right:-.5px;width:25px;height:25px;border-radius:50%;background:conic-gradient(currentColor var(--spin,0deg),#ffffff26 0);mask:radial-gradient(circle,transparent 60%,black 65%)}
+#controls{grid-column:1/-1;position:relative;height:20px;--zones:linear-gradient(90deg,#a2d7eb var(--neutral),#edf4f5 var(--neutral) var(--whiteEnd),var(--gold) var(--whiteEnd) var(--yellowEnd),var(--alarm) var(--yellowEnd))}
+#helm.unrestricted #controls{--zones:linear-gradient(90deg,#abd8ef var(--neutral),white var(--neutral))}
+#controls:before,#controls:after{content:"";position:absolute;left:0;right:0;top:9px;height:3px;background:var(--zones);pointer-events:none}
+#controls:before{opacity:.38;box-shadow:0 1px 2px #01080c}
+#controls:after{clip-path:inset(0 calc(100% - max(var(--level),var(--neutral))) 0 min(var(--level),var(--neutral)))}
+#helm.unrestricted.atPeak #controls:after{background:#fff;clip-path:none}
+#controls i{position:absolute;left:var(--neutral);top:7px;height:7px;width:1px;background:#e5eef1d9}
+#controls b{position:absolute;left:0;right:0;top:5px;height:2px;background:repeating-linear-gradient(90deg,#c7dae071 0 1px,transparent 1px 5%);border-right:1px solid #c7dae071}
+#throttle{position:absolute;inset:0;appearance:none;width:calc(var(--throttleEnd) + 8px);left:-4px;height:20px;cursor:pointer;margin:0;background:none;z-index:1}
+#throttle::-webkit-slider-thumb{appearance:none;width:8px;height:12px;background:#fff;clip-path:polygon(0 0,100% 0,62% 32%,62% 100%,38% 100%,38% 32%)}
+#throttle:disabled{cursor:default;opacity:.4}
+#helm[data-boost=true] #throttle::-webkit-slider-thumb{opacity:0}
+#helmFoot{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:4px;height:20px}
+#helm #boost{display:flex;gap:6px;width:auto;height:20px;font:500 11px Bahnschrift,Arial}
+#helm #boost kbd{font-size:9px;letter-spacing:.6px}
+#helm #boost[aria-pressed=true]{color:var(--tone)}
+#helm #boost:disabled{opacity:.46}
+#helm #repair{width:100%;height:23px;font:500 11px Bahnschrift,Arial;display:flex;justify-content:space-between;text-align:right}
+#repair b{font-weight:500;color:var(--alarm)}
+#target{font:500 11px Bahnschrift,Arial;color:var(--tone)}
+#helmFoot:has(#repair:not([hidden])) .bearingReadout{display:none}
+#helmAlerts{display:flex;flex-direction:column;align-items:start;gap:5px;margin-bottom:5px;text-shadow:0 1px 3px #00101c}
+#helmAlerts:not(:has(>:not([hidden]))){display:none}
+#heat{width:100%;display:flex;align-items:center;gap:6px;color:#b4dfec;font:500 11px/15px Bahnschrift,Arial}
+#helm[data-boost=true] #heat{color:var(--gold)}
+#heat:before{content:"";width:12px;height:15px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 20' stroke='black' fill='none' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M4 12V4a2 2 0 0 1 4 0v8a3.7 3.7 0 1 1-4 0ZM6 9v6m5-11h3m-3 3h2m-2 3h3'/%3E%3Ccircle cx='6' cy='15' r='1'/%3E%3C/svg%3E") center/contain no-repeat}
+#heat:after{content:"";flex:1;height:2px;background:linear-gradient(to right,currentColor var(--heat),#c3d2d657 var(--heat))}
+#helm #cutEngine{height:32px;width:auto;display:flex;gap:9px;font:600 15px "Segoe UI",Arial;color:var(--gold)}
+#helm #cutEngine kbd{width:24px;height:24px;background:var(--gold);color:#131923;border:0;font:700 13px "Segoe UI",Arial}
+#helm [hidden],.clean #crewLine{display:none!important}
+#crewLine{position:fixed;bottom:15%;left:50%;transform:translateX(-50%);text-align:center;width:min(90%,550px);z-index:2;pointer-events:none;color:white;font:500 clamp(16px,1.4vw,22px) "Segoe UI",Arial;text-shadow:0 1px 4px #000,0 2px 12px #000}
+#crewLine small{display:block;margin-bottom:6px;color:#d5e3eb;font:500 10px Bahnschrift,Arial;letter-spacing:2px}
+body:has(#crewLine:not([hidden])) #rxArrival{display:none}
+@media(max-width:650px){#crewLine{bottom:34%}}
+
+body.clean footer,body.clean #helm,body.clean #timebox{display:none}
+@media(pointer:coarse),(max-width:615px){#helm{bottom:calc(4vh + 57px);transform:scale(.86);transform-origin:left bottom}}
+@media(max-height:440px){#helm{bottom:3vh;transform:scale(.78)}#touch{position:fixed;right:3vw;bottom:calc(4vh + 52px)}}
+:root{--fps-top:max(21px,3vh);--fps-height:20px}
+#radio{
+ --tint:#a9e4e4;position:fixed;left:0;top:clamp(34px,5vh,76px);z-index:2;
+ color:white;font:12px/1.35 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;
+ padding:4px 0 5px clamp(12px,1vw,18px);text-shadow:0 1px 3px #00111e,0 1px 8px #020911d9
+}
+#radio:before{
+ content:"";position:absolute;inset:-12px -30px -15px 0;z-index:-1;pointer-events:none;
+ background:linear-gradient(90deg,#03101cb5,#05172580 59%,transparent);
+ mask-image:linear-gradient(transparent,#000 19px,#000 calc(100% - 19px),transparent)
+}
+#radio [hidden],#radio[hidden],.clean #radio,.clean #rxArrival{display:none}
+#radio header,#rxPager,#radio button,.rxRow{display:flex;align-items:center;gap:6px}
+#rxQueue,#rxNav,#rxPlayback{width:min(239px,91vw)}
+#rxNav{position:relative;width:min(288px,95vw)}
+#rxQueue{--tint:#ffda8c}
+#rxHistory{max-height:min(23vh,138px);padding-right:24px;overflow:auto;scrollbar-width:thin;scrollbar-color:#9cd7e04d transparent;touch-action:pan-y}
+#radio header,.rxTitle,#rxArrival small{font:600 10px Bahnschrift,Arial;letter-spacing:1.1px}
+#radio header{height:21px;color:var(--tint)}
+#radio header>svg{width:14px;height:14px}
+#radio button{width:auto;color:white;padding:0;border-radius:3px;background:none;text-shadow:inherit}
+#radio button:hover{color:var(--tint);text-shadow:0 1px 5px #00111e,0 0 7px #b6e8ff55}
+#radio button:focus-visible{outline:1px solid var(--tint);outline-offset:-1px}
+#radio #rxClose{position:absolute;top:4px;right:-3px;width:23px;height:26px;justify-content:center;opacity:.78}
+#rxClose svg{width:14px;height:14px}
+#radio #rxRestore{position:relative;justify-content:center;width:30px;height:30px}
+#rxRestore svg{width:21px;height:21px}
+#rxRestore span{position:absolute;top:-2px;right:-4px;min-width:16px;height:16px;border-radius:9px;color:#11202a;background:#b6e6e4;font:600 11px/16px "Segoe UI",Arial}
+#radio.receiving #rxRestore svg{filter:drop-shadow(0 0 5px #fff9)}
+#rxCenter{display:flex;flex-direction:column-reverse;width:fit-content;gap:12px}
+#rxCenter:not(:has(>div:not([hidden]))){display:none}
+#radio :is(#rxNav,#rxRestore):not([hidden])~#rxCenter{margin-top:10px}
+#rxStation{gap:8px}
+#rxHeading{letter-spacing:1.4px}
+#rxStation:before{content:"";width:5px;height:5px;border-radius:50%;background:#ffd450;box-shadow:0 0 7px #ffbf36ad;animation:rxBlink 1.6s ease-in-out infinite}
+@keyframes rxBlink{0%,100%{opacity:1}50%{opacity:.24}}
+@media(prefers-reduced-motion:reduce){#rxStation:before{animation:none}}
+#rxPager{margin-left:auto;margin-right:-3px;gap:2px;letter-spacing:.6px;font-size:11px;color:#ecf5f9}
+#rxPager button{width:24px;height:22px;justify-content:center}
+#rxPager svg{width:14px;height:14px}
+#rxPager kbd{margin-right:3px;opacity:.8}
+.rxRow{min-height:35px;justify-content:space-between;white-space:nowrap;flex-wrap:wrap;row-gap:0}
+#rxHistory .rxRow+.rxRow{margin-top:4px}
+#rxPending .rxRow:not([hidden]){display:grid;grid-template-columns:1.09fr 1fr}
+#rxPending .rxDetails{grid-column:1/-1}
+#rxPending :is(.rxChoose,.rxBearing){min-width:0;white-space:normal}
+#rxPending .rxCourse{font-size:11.5px;line-height:1.12}
+#rxPending .rxTitle{line-height:1.12;letter-spacing:.25px}
+#rxPending .rxMeters{margin-top:2px}
+#radio .rxChoose{height:36px;flex:1;text-align:left;line-height:1.3;-webkit-touch-callout:none}
+.rxKey{width:26px;height:26px;flex:none;display:grid;place-items:center;color:var(--tint)}
+.rxKey svg{display:block;width:100%;height:100%;filter:drop-shadow(0 1px 2px #03121c)}
+.rxKey circle{stroke-width:1.5}
+.rxProgress{stroke-dasharray:100;stroke-dashoffset:100;filter:drop-shadow(0 0 2px #fff9)}
+.rxKey path{fill:currentColor;stroke:none}
+.rxTouch{display:none}
+.rxTitle{display:block;text-transform:uppercase;font-size:10px;letter-spacing:.6px}
+.rxInstruction,.rxAction{display:block;margin-top:1px;color:#e2eef2;font-size:11px}
+#radio .rxBearing{height:36px;gap:5px;text-align:left;line-height:1.32;min-width:100px}
+#radio .rxSaved .rxBearing{width:137px}
+.rxGuide,.rxMeters{display:flex;align-items:center;gap:4px}
+.rxHelm,#rxPager kbd{font:600 10px/14px "Segoe UI",sans-serif;text-align:center;min-width:16px;border:1px solid #ffffff66;border-radius:3px}
+.rxTrend{font-size:10.5px;color:#d5e5eb}
+.rxTrend:not(:empty):before{content:"· ";color:#91a8b6}
+.rxHelm:empty,.rxTrend:empty{display:none}
+@media(pointer:coarse){.rxHelm,#rxPager kbd{display:none}}
+.rxDial{display:grid;place-items:center;width:19px;flex:none;color:var(--tint);filter:drop-shadow(0 1px 2px #041524)}
+.rxBearing svg,.rxReplay svg{width:15px;height:15px;stroke:none;fill:currentColor}
+.rxCourse,.rxRange{display:block}
+.rxCourse{font-weight:600}
+.rxRange{color:var(--tint);font:500 12px Bahnschrift,Arial;letter-spacing:.3px}
+.rxDetails{display:flex;justify-content:space-between;align-items:center;flex-basis:100%;font-size:11px;padding:1px 0 4px;color:#deebf5}
+.rxDetails span:last-child{letter-spacing:.4px}
+.rxBearing[aria-expanded=true] .rxDial,.rxBearing:hover .rxDial{color:white}
+.rxDone .rxTitle{text-decoration:line-through;color:#c7d1da}
+.rxDone .rxAction{color:#c4e4d9}
+#radio .rxReplay{height:36px;align-items:start;justify-content:center;gap:1px;flex-direction:column;flex:1}
+.rxAction{display:flex;align-items:center;gap:5px}
+.rxAction svg{width:11px;height:11px}
+#rxPlayback{display:grid;align-items:center;grid-template-columns:auto 1fr;column-gap:9px}
+#rxWave{width:100%;height:13px;display:block;stroke-width:2;stroke:#b9e5e8;opacity:.84}
+#rxText{grid-column:1/-1;margin-top:2px;font-size:13px;line-height:1.4;min-height:18px;white-space:pre-line}
+#rxArrival{position:fixed;z-index:2;bottom:17%;left:50%;transform:translateX(-50%);text-align:center;width:90%;pointer-events:none;opacity:0;transition:opacity .45s;color:white;text-shadow:0 2px 4px #020911,0 0 13px #020911;font:500 clamp(17px,1.5vw,24px) "Segoe UI",Arial}
+#rxArrival small{display:block;margin-bottom:8px;letter-spacing:3px}
+#rxArrival.visible{opacity:1}
+@media(pointer:coarse){.rxTouch{display:block}.rxLetter{display:none}#rxPager button{width:34px;height:38px}#rxStation{height:38px}}
+@media(max-width:650px){#radio{top:calc(max(16px,3vh) + 41px)}#rxHistory{max-height:90px}#rxArrival{bottom:26%}}
+@media(max-width:340px){.rxInstruction{font-size:11px}}
+@media(max-height:490px){#rxHistory{max-height:46px}#rxArrival{bottom:9%}}
+@media(pointer:coarse){#radio #rxClose{width:28px;height:32px;top:1px}#rxHistory{padding-right:27px}}
+#cargo,#collect{position:fixed;z-index:2;color:white;font-variant-numeric:tabular-nums}
+#collect,#cargoToggle,#autoBadge{filter:drop-shadow(0 1px 3px #020a10) drop-shadow(0 0 9px #06121cd9)}
+#cargo [hidden],#collect[hidden],#chainState[hidden],.clean :is(#cargo,#collect,#chainState){display:none}
+#cargo{right:0;top:max(16px,3vh);display:flex;align-items:end;flex-direction:column}
+#cargoToggle{width:auto;display:flex;gap:7px;align-items:center;padding:0 9px 0 10px;color:white;font-size:11px;letter-spacing:1.2px}
+#cargoToggle svg{width:17px;height:17px}
+#cargoToggle svg:last-child{width:13px;opacity:.74}
+#cargoToggle[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+#cargoTotal{font:500 14px Bahnschrift,Arial;letter-spacing:.3px}
+#cargoLimit{letter-spacing:0;font-size:11px;color:#d1dfe7;margin-left:-4px}
+#cargoToggle.full :is(b,small){color:#ffbe80}
+#filterAlert:not([hidden]){
+ position:fixed;right:3vw;bottom:calc(4vh + 52px);z-index:8;pointer-events:none;
+ display:flex;align-items:center;gap:9px;padding:10px 13px 10px 18px;color:#fff1d9;
+ background:linear-gradient(90deg,#0b151cc9,#121c21f7);border-right:2px solid #e6be7f;
+ box-shadow:0 4px 16px #030a1155;font:500 13px "Segoe UI",Arial;
+ animation:filterNotice 2.7s ease both
+}
+#filterAlert svg{width:16px;height:16px;color:#ebc183}
+@keyframes filterNotice{0%,100%{opacity:0}0%{transform:translateX(10px)}9%,81%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#filterAlert:not([hidden]){animation:none}}
+.clean #filterAlert:not([hidden]){display:none}
+#cargoReceipt{
+ --row:clamp(25px,3vh,29px);position:absolute;right:0;top:calc(100% + 6px);
+ width:min(242px,80vw);max-height:60vh;overflow:hidden;pointer-events:none
+}
+#cargoReceipt>div{
+ height:var(--row);margin-bottom:3px;padding:0 12px 0 16px;font:15px/1.2 Georgia,serif;
+ animation:pickupIn .46s cubic-bezier(.22,.72,.18,1) var(--delay) backwards
+}
+#cargoReceipt i{
+ order:1;flex:none;width:var(--row);height:var(--row);filter:drop-shadow(0 1px 2px #000);
+ background:url('assets/ui/cargo-manifest.svg') 0 0/400% 300% no-repeat
+}
+#cargoReceipt strong{color:#ead5af;font:500 13px/1 Bahnschrift,Arial;font-variant-numeric:tabular-nums}
+#cargoReceipt .rejected{display:block;color:#ffd4ac;background:linear-gradient(90deg,transparent,#171210c9);font:12px/1.4 "Segoe UI",Arial;padding:4px 11px;text-align:right}
+#cargoReceipt.paused>div{animation-play-state:paused}
+@keyframes pickupIn{
+ 0%{opacity:0;height:0;margin-bottom:0;transform:translateX(32px)}
+ 55%{height:var(--row);margin-bottom:3px}
+ 100%{transform:none}
+}
+@media(prefers-reduced-motion:reduce){#cargo #cargoReceipt>div{animation:none}}
+@media(max-width:640px){#cargoReceipt{--row:24px;width:155px}#cargoReceipt>div{padding:0 7px;gap:5px;font-size:11px}}
+#foundCrew{position:fixed;bottom:14%;width:100%;text-align:center;font:500 18px "Segoe UI",Arial;text-shadow:0 2px 5px #000,0 0 12px #000;z-index:2;pointer-events:none}
+#foundCrew small{display:block;font:500 10px Bahnschrift,Arial;letter-spacing:2px;margin-bottom:7px;color:#d7e4ee}
+.clean #foundCrew{display:none}
+#collect{
+ top:0;left:0;width:192px;height:48px;display:flex;align-items:center;justify-content:center;gap:6px;
+ text-align:left;padding:0;white-space:nowrap;border:0;box-shadow:none;background:transparent;
+ text-shadow:0 1px 2px #01070d,0 0 5px #01070d;--accent:#d9edf7;touch-action:none
+}
+#collect:is(:hover,:active,:focus){background:transparent;box-shadow:none}
+#collect svg{width:30px;height:30px;flex:none;color:var(--accent)}
+#collect.ready{--accent:#ffda83}
+#collect:hover #collectHint{color:var(--accent)}
+#collect:before,#collect:after{content:"";position:absolute;pointer-events:none;left:var(--pin);top:100%;background:var(--accent)}
+#collect:before{width:1px;height:var(--leader);background:linear-gradient(transparent,var(--accent))}
+#collect:after{width:4px;height:4px;margin:calc(var(--leader) - 2px) 0 0 -2px;border-radius:50%;box-shadow:0 0 0 3px #06162580,0 0 9px var(--accent)}
+#collect.edge:before{display:none}
+#collect.edge:after{width:9px;height:10px;top:50%;right:-9px;left:auto;margin:-5px 0 0;transform:rotate(var(--bearing));clip-path:polygon(0 0,100% 50%,0 100%,23% 50%)}
+@media(prefers-reduced-motion:no-preference){
+ #collect:not(.edge):after{animation:targetPulse 1.8s ease-out infinite}
+ #collect.ready:not(.hauling) svg{animation:readyGlow 1.6s ease-in-out infinite}
+ @keyframes targetPulse{from{box-shadow:0 0 0 0 #d7efffa1}to{box-shadow:0 0 0 9px #d7efff00}}
+ @keyframes readyGlow{50%{filter:drop-shadow(0 0 5px #ffcf6e99)}}
+}
+#collect:focus{outline:none}
+#collect:focus-visible circle:first-child{stroke:white}
+#collect:focus-visible circle:last-child{stroke-width:3}
+#collectDial{stroke-dasharray:100;stroke-dashoffset:100;stroke:#ffda83;stroke-width:2.4}
+#collectTitle{display:block;text-transform:uppercase;letter-spacing:1px;font:500 10px/1.3 Bahnschrift,Arial;color:#dae6ed}
+#collect.approach .manualKey,#collect.mooring .manualKey{opacity:.62}
+#collectHint{display:block;font:600 12px/1.35 "Segoe UI",Arial}
+#chainState{font:500 12px/16px Bahnschrift,Arial;color:#e6f5fa}
+@media(pointer:coarse),(max-width:615px){#collect{bottom:34%}#cargoList{max-width:55vw}#cargo{z-index:4}#cargoToggle{gap:5px}#cargoToggle svg{width:16px}}
+#collect.cancelled,#collect.cancelled #collectTitle{color:#ff8279}
+#collect.cancelled circle{stroke:#ff736a}
+@media(max-height:480px){#collect{bottom:28%}}
+body,canvas{cursor:url("assets/ui/helm-pointer.svg") 3 2,default}
+button,select,input[type=range],#throttle{cursor:url("assets/ui/helm-action.svg") 12 12,pointer}
+button:disabled{cursor:default}
+footer nav{gap:3px}
+footer nav button{width:37px;height:37px;border-radius:50%;opacity:.88}
+footer nav button:hover,footer nav button[aria-expanded=true]{background:#dcecff1a}
+footer nav svg{width:20px;height:20px;stroke-width:1.7}
+#pause span{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+#cargo #autoBadge{color:#ffda83}
+#cargo #autoBadge{height:24px;width:auto;font-size:10px;letter-spacing:1px;gap:6px;grid-auto-flow:column;padding-right:10px}
+#autoBadge svg{width:14px;height:14px}
+#collectMode{display:block;font:11px/1.4 "Segoe UI",Arial;color:#d2dfe6}
+#collect:not(.automatic) .autoKey,#collect.automatic .manualKey{display:none}
+#cargo:has(#cargoList:not([hidden])){z-index:4}
+#heatWarning{
+ --hot:#ffc16f;display:flex;align-items:center;gap:10px;position:relative;padding:7px 27px 7px 11px;
+ width:min(235px,92vw);white-space:nowrap;border-left:2px solid var(--hot);
+ background:linear-gradient(90deg,#472719f5,#201815ee 48%,#1b1513dc 84%,transparent);
+ animation:taskArrival .23s ease-out
+}
+#heatWarning:after{content:"";position:absolute;bottom:0;left:0;width:89%;height:2px;background:linear-gradient(90deg,var(--hot) var(--load),#ffc99433 0)}
+.tempGauge{position:relative;display:grid;place-items:center;width:30px;height:30px;color:var(--hot)}
+.tempGauge svg{width:18px;height:18px;stroke-width:2}
+.tempGauge:before{content:"";position:absolute;border-radius:50%;inset:0;background:conic-gradient(from 225deg,var(--hot) var(--angle),#ffffff40 0 270deg,transparent 0);mask:radial-gradient(closest-side,transparent 81%,black 86% 95%,transparent)}
+.tempText strong,.tempText b{display:block;font:500 11px/16px Bahnschrift,"Segoe UI",Arial}
+.tempText strong{color:var(--hot);font:600 14px/18px "Segoe UI",Arial}
+#heatWarning kbd{color:var(--hot);margin-left:auto;border:1px solid currentColor;border-radius:3px;padding:3px 5px;font:600 10px/1.2 "Segoe UI",Arial;letter-spacing:.4px}
+#heatWarning.urgent{--hot:#ff8068;background:linear-gradient(90deg,#591c18f7,#321210ed 62%,transparent)}
+#heatWarning.urgent :is(.tempGauge,kbd){animation:heatPulse .62s ease-in-out infinite alternate}
+@keyframes heatPulse{to{filter:drop-shadow(0 0 4px #ff6a4799)}}
+@media(max-width:650px){#cargo #cargoList{max-width:92vw}#cargo:has(#cargoList:not([hidden])){z-index:6}body:has(#cargoList:not([hidden])) #radio{visibility:hidden}#cargoToggle{letter-spacing:.5px}}
+#radio .danger{--tint:#ffaf7f}
+#radio .danger:not(.rxDone) .rxTitle,#radio #rxQueue.danger header{color:#ffbb91}
+#radio #rxQueue.danger #rxStation:before{background:#ff7045;box-shadow:0 0 7px #ff662d}
+#undertow{position:fixed;inset:0;z-index:12;pointer-events:none;--matte:0;--black:0;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,calc(var(--matte)*.38)) 100%)}
+#undertow:before,#undertow:after{content:"";position:absolute;inset:0;background:#000;opacity:var(--black)}
+#undertow:before{opacity:1;background:none;border-block:calc(min(2.15vh,24px) * var(--matte)) solid #000}
+#undertow div{position:absolute;left:50%;transform:translateX(-50%);bottom:7.8%;color:#fff;text-align:center;max-width:94vw;font:500 clamp(15px,1.2vw,20px) "Segoe UI",sans-serif;text-shadow:0 1px 5px #000,0 1px 14px #000}
+#undertow small{display:block;font:500 12px Bahnschrift,Arial;letter-spacing:1.45px;color:#ffdeb5;margin-bottom:5px}
+#undertow .strain{display:none}
+#undertow.struggling div{inset:0;transform:none;max-width:none;display:grid;place-items:center}
+#undertow.struggling small{display:none}
+#undertow.struggling span{position:absolute;bottom:8vh;font-size:clamp(14px,1.2vw,18px)}
+#undertow.struggling .strain{display:block;position:relative;--size:clamp(108px,15vh,136px)}
+#breakDial{
+ display:grid;place-items:center;position:relative;pointer-events:auto;isolation:isolate;
+ width:var(--size);height:var(--size);padding:0;border:0;border-radius:50%;
+ background:radial-gradient(circle,#03080b96 31%,#060b10d4 53%,#05090cf0 61%,#05090ce0 68%,transparent 70%);
+ color:#fff9e9;text-shadow:0 2px 3px #000;filter:drop-shadow(0 2px 5px #0008);
+ font:500 clamp(15px,2.2vh,19px)/1 Bahnschrift,Arial;font-variant-numeric:tabular-nums
+}
+#breakDial:focus-visible{outline:1px solid #ffe3a5;outline-offset:5px}
+#dialCount{font-weight:inherit;pointer-events:none}
+.dialCells,.dialCells i,.dialNeedle,.dialPulse,.dialDanger{position:absolute;inset:0;pointer-events:none}
+.dialCells i,.dialNeedle{transform:rotate(var(--angle))}
+.dialCells i:before{
+ content:'';position:absolute;left:44%;width:12%;top:3.7%;height:9.5%;border-radius:1px;
+ background:#b33732;box-shadow:inset 0 1px #ffb59c3d
+}
+.dialCells .white:before{background:#fffef7;box-shadow:0 0 4px #fff8da8c}
+.dialCells .red.current:before{background:#ff5040}
+.dialCells .white.current:before{box-shadow:0 0 7px #fff;outline:1px solid white}
+.dialCells .hit:before{background:#ffd35b;box-shadow:0 0 7px #ffb91c}
+.dialNeedle:before,.dialNeedle:after{content:'';position:absolute;background:#ffda62;filter:drop-shadow(0 1px 2px #000)}
+.dialNeedle:before{top:-5.5%;left:45%;width:10%;height:8.5%;clip-path:polygon(50% 100%,0 0,100% 0)}
+.dialNeedle:after{top:14.5%;width:2%;left:49%;height:7%}
+.dialPulse{opacity:0;border-radius:50%;border:2px solid #ffe478;box-shadow:0 0 12px #ffd24c,inset 0 0 28px #ffb700}
+.dialDanger{opacity:0;background:radial-gradient(ellipse,transparent 42%,#6e000475 71%,#92070cda 100%);box-shadow:inset 0 0 8vmin #c01113aa}
+.strain label{
+ position:absolute;top:calc(100% + 9px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;
+ white-space:nowrap;pointer-events:auto;cursor:pointer;font:500 12px "Segoe UI",Arial
+}
+.strain kbd{border-radius:2px;padding:3px 5px;color:#ffebba;font:600 10px Bahnschrift,Arial;background:#090f14cc;border:1px solid #ffeac195;text-transform:uppercase}
+.strain label b{font-weight:inherit}
+#breakDial[data-result="caught"],#breakDial[data-result="caught"]~label{color:#ff796a}
+#breakDial[data-result="escaped"],#breakDial[data-result="escaped"]~label{color:#ffda62}
+#breakDial[data-result]:not([data-result=""])~label kbd{display:none}
+@media(max-height:440px){#undertow.struggling .strain{--size:96px}}
+.clean .dialDanger{visibility:hidden}
+.clean #undertow div,body.inPull :is(#radio,#rxArrival,#crewDock,#foundCrew,#cargo,#collect,#frameMeter,#timebox,#helm,#chainState,#crewLine){visibility:hidden}
+body.inPull :is(#seaChart,#skillsToggle,#crewToggle,#heatWarning,#engineCut){visibility:hidden}
+@media (hover:hover){body.inPull footer:not(:hover){opacity:0}}
+body.inPull footer nav button:not(:is(#pause,#sound)){visibility:hidden}
+@media(max-width:395px){footer nav button{width:31px}footer nav{gap:0}#touch{gap:0}#touch button{width:31px}}
+#crewDock{
+ --hub:82px;--cap:46px;--photo:82px;--axis:82px;--paper:#f4f3eb;--muted:#c2cdd1;
+ position:fixed;bottom:max(18px,3.5vh);left:50%;transform:translateX(-50%);z-index:3;pointer-events:none;
+ text-align:center;color:var(--paper);font:500 12px Bahnschrift,"Segoe UI",Arial,sans-serif;
+ text-shadow:0 1px 3px #020b10,0 0 7px #030d14;isolation:isolate
+}
+body.clean #crewDock,#crewDock [hidden]{display:none}
+#crewDock button{height:auto;width:auto;color:inherit;pointer-events:auto;padding:0;text-shadow:inherit;border-radius:0}
+#crewDock svg{width:14px;height:14px;stroke-width:1.75}
+#crewDock #crewToggle{position:relative;width:var(--hub);margin:auto;gap:8px;z-index:1;outline:none;background:none}
+#crewDock #crewToggle[aria-expanded=true]{position:absolute;left:50%;top:calc(var(--axis) - var(--cap) / 2);transform:translateX(-50%)}
+#crewToggle small{font:600 9px Bahnschrift,Arial;text-transform:uppercase;letter-spacing:1.2px}
+.officer{display:grid;width:var(--cap);height:var(--cap);background:#07141bc4;border:1px solid #e8f3f4aa;border-radius:50%;place-content:center;justify-items:center;box-shadow:0 2px 8px #02091066;transition:background .2s,color .2s}
+.officer kbd{font:500 20px/1 Bahnschrift,Arial;order:-1}
+#crewDock .officer svg{width:18px;height:11px;margin-top:1px;stroke-width:2}
+#crewToggle:is(:hover,:focus-visible,[aria-expanded=true]) .officer{background:var(--paper);color:#13202a;text-shadow:none;border-color:transparent}
+#crewToggle[aria-expanded=true]:is(:hover,:focus-visible) .officer{background:#d0dee2}
+.officer:before,.officer:after{content:"";position:absolute;right:calc(50% + var(--cap)/2 + 7px);top:calc(var(--cap)/2);height:1px;width:64px;background:linear-gradient(to right,transparent,#eef7faa6);pointer-events:none}
+.officer:after{left:calc(50% + var(--cap)/2 + 7px);transform:scaleX(-1)}
+#crewToggle[aria-expanded=true] .officer:before,#crewToggle[aria-expanded=true] .officer:after{width:14px}
+#crewPanel{width:min(506px,98vw);position:relative;padding-top:38px;--stock:100px}
+#crewPanel:before{content:"";position:absolute;inset:-50px -27% -58px;z-index:-1;background:radial-gradient(ellipse 50% 49% at 50% 51%,#030d15ef 0%,#040e17bc 58%,transparent 100%)}
+#crewRows{display:grid;grid-template-columns:1fr 1fr var(--hub) 1fr 1fr;align-items:start}
+#crewRows .sailor{grid-row:1;display:flex;align-items:center;flex-direction:column;min-width:0;background:none;outline:none}
+#crewRows .sailor:first-child{grid-column:1}
+#crewRows .sailor:nth-child(2){grid-column:2}
+#crewRows .sailor:nth-child(3){grid-column:4}
+#crewRows .sailor:nth-child(4){grid-column:5}
+#crewRows .sailor:nth-child(n+3){--slide:-10px}
+.crewPhoto{animation:rollCall .3s ease-out both;position:relative;width:var(--photo);height:var(--photo);max-width:100%;display:flex;justify-content:center;align-items:end;isolation:isolate}
+.portrait{position:absolute;inset:0;z-index:-1;
+ mask:radial-gradient(ellipse 51% 55% at 50% 46%,#000 48%,#000c 65%,transparent 100%),linear-gradient(to bottom,transparent,#000 13% 56%,transparent 95%);mask-composite:intersect;
+ filter:grayscale(1) brightness(.94);transition:filter .3s}
+.portrait:before{content:"";position:absolute;inset:0;background:url("assets/ui/crew-atlas.png") var(--x) var(--y)/200% 200%;transition:transform .3s}
+.sailor:is(:hover,:focus-visible) .portrait{filter:grayscale(.85) brightness(1.12)}
+.sailor[aria-pressed=true] .portrait{filter:saturate(.62) contrast(1.04) brightness(1.12)}
+.sailor[aria-pressed=true] .portrait:before{transform:scale(1.065)}
+.crewPhoto:before{content:"";position:absolute;top:-6px;left:14%;right:14%;height:1px;background:linear-gradient(to right,transparent,currentColor 35% 65%,transparent);opacity:0;transform:scaleX(.1);transition:opacity .2s,transform .26s}
+.crewPhoto:after{content:"";position:absolute;left:50%;top:-6px;width:8px;height:5px;clip-path:polygon(0 0,100% 0,50% 100%);background:var(--paper);transform:translateX(-50%);opacity:0}
+.sailor:is(:hover,:focus-visible,[aria-pressed=true]) .crewPhoto:before{opacity:1;transform:none}
+.sailor[aria-pressed=true] .crewPhoto:after{opacity:1}
+.asleep,.sailor[aria-pressed=true] .need{display:none}
+.resting .asleep,.need{position:absolute;display:grid;left:2%;top:9%;filter:drop-shadow(0 1px 2px #000)}
+.need{left:auto;right:2%;color:#ffc08c}
+#crewRows strong{font:500 12px/18px "Segoe UI",Arial;white-space:nowrap;margin-top:-4px;color:var(--muted)}
+#crewRows .sailor:is(:hover,[aria-pressed=true]) strong{color:var(--paper);font-weight:600}
+#crewRows .sailor:focus-visible:not([aria-pressed=true]) strong{text-decoration:underline;text-underline-offset:2px}
+#crewPanel:after{content:"";position:absolute;top:27px;inset-inline:1%;height:1px;background:linear-gradient(90deg,transparent,#dae6ee55 24% 76%,transparent)}
+.vitals{display:none;position:absolute;top:0;left:0;right:var(--stock);height:25px;align-items:center;justify-content:space-evenly;font:500 12px Bahnschrift,Arial;animation:crewFade .2s ease-out}
+.sailor[aria-pressed=true] .vitals{display:flex}
+.vitals small{letter-spacing:1.3px;text-transform:uppercase;font-size:10px}
+.vitals>span{display:flex;align-items:center;gap:4px}
+.vitals b{font-weight:500;font-variant-numeric:tabular-nums}
+#crewRows .vitals svg{color:var(--muted)}
+#crewRows .critical,#crewRows .critical svg{color:#ffc08c}
+#crewPersonal{grid-row:1;justify-self:end;display:grid;gap:2px;z-index:2;align-self:start;animation:crewFade .26s ease-out}
+#crewStock{display:flex;align-items:center;justify-content:center;position:absolute;top:0;right:0;width:var(--stock);gap:4px}
+#crewStock:before{content:"";height:13px;width:1px;background:#e4eff74a;position:absolute;left:0}
+#crewDock :is(#crewStock,#crewPersonal) button:not([hidden]){display:flex;align-items:center;justify-content:center;gap:4px;position:relative;min-width:26px;height:26px;border-radius:6px}
+#crewDock #crewStock button{min-width:38px}
+#crewDock #crewPersonal button{background:#09151ee0;box-shadow:0 1px 5px #0006,inset 0 0 0 1px #d1ebff33}
+#crewDock :is(#crewStock,#crewPersonal) svg{width:16px;height:16px}
+#crewDock :is(#crewStock,#crewPersonal) button:is(:hover,:focus-visible):enabled{background:var(--paper);color:#10202b;text-shadow:none}
+#crewDock :is(#crewStock,#crewPersonal) button:disabled{color:#93a2ad;cursor:default}
+#crewDock #crewPersonal button:disabled{background:#09151e99}
+.crewHint,#crewStock button:after{position:absolute;bottom:calc(100% + 5px);padding:5px 8px;background:#05111bf2;box-shadow:0 2px 8px #0005;color:#fff;font:500 11px "Segoe UI",Arial;white-space:nowrap;pointer-events:none;border-radius:5px;opacity:0;transition:opacity .15s;z-index:4}
+#crewCount .crewHint{display:none}
+#crewPersonal .crewHint{bottom:auto;right:calc(100% + 5px)}
+#crewStock button:after{content:attr(data-tip);right:0}
+#crewPersonal button:is(:hover,:focus-visible) .crewHint,#crewStock button:is(:hover,:focus-visible):after{opacity:1}
+#crewRows .sailor:first-child[aria-pressed=true]~#crewPersonal .crewHint{left:calc(100% + 5px);right:auto}
+#crewNote{position:absolute;top:calc(100% + 2px);left:0;width:100%;font:11px/14px "Segoe UI",Arial;color:var(--muted)}
+body:has(#crewToggle[aria-expanded=true]) :is(#collect,#crewLine,#foundCrew,#rxArrival){bottom:max(31vh,calc(198px + 4vh))}
+@keyframes crewFade{from{opacity:0}}
+@keyframes rollCall{from{opacity:0;transform:translateX(var(--slide,10px))}}
+@media(max-width:1130px){
+ #helm{transform:scale(.81);transform-origin:left bottom}nav{gap:0}nav button{width:34px}
+ #crewPanel{width:min(482px,98vw)}
+}
+@media(max-width:980px){
+ body:has(#helmAlerts>:not([hidden])){--raise:48px}
+ body:has(#cutEngine:not([hidden])){--raise:68px}
+ #crewDock:has(#crewPanel:not([hidden])){bottom:calc(4vh + 99px + var(--raise,0px))}
+ body:has(#crewToggle[aria-expanded=true]) :is(#collect,#crewLine,#foundCrew,#rxArrival){bottom:calc(280px + 4vh + var(--raise,0px))}
+}
+@media(min-width:651px) and (max-width:985px){
+ body:has(#seaChart:not([hidden])) #helm{transform:scale(.67);bottom:calc(4vh + 52px)}
+ body:has(#seaChart:not([hidden])) #crewDock:has(#crewPanel:not([hidden])){bottom:calc(4vh + 137px + var(--raise,0px))}
+}
+@media(max-width:650px),(pointer:coarse) and (max-width:760px){
+ #crewDock{--cap:39px;--photo:clamp(45px,18vw,72px);--hub:62px;--axis:72px}
+ #crewDock,#crewDock:has(#crewPanel:not([hidden])){bottom:calc(4vh + 144px + var(--raise,0px))}
+ #crewToggle small{font-size:7px;letter-spacing:.4px}
+ .officer kbd{font-size:17px}
+ #crewDock .officer svg{width:15px;height:9px}
+ #crewRows strong{font-size:11px}
+ #crewRows small{font-size:8px;letter-spacing:.6px}
+ #crewPanel{--stock:85px}
+ #crewDock #crewPersonal button{min-width:23px;height:25px}
+ #crewDock :is(#crewPersonal,#crewStock) svg{width:14px;height:14px}
+ .vitals{font-size:11px}.vitals>span{gap:2px}
+ #helm{transform:scale(.72);bottom:calc(4vh + 54px)}
+ nav button{width:31px}
+ body:has(#crewToggle[aria-expanded=true]) :is(#collect,#crewLine,#foundCrew,#rxArrival){bottom:calc(331px + 4vh + var(--raise,0px))}
+
+}
+@media(max-width:425px){
+ #helm:has(#seaChart:not([hidden])){--chart:clamp(116px,36vw,152px)}
+ #crewDock{--hub:56px}
+ #crewRows strong{font-size:10px}
+ #crewRows .vitals svg{width:10px;height:11px}
+ #crewStock{gap:0}
+ #crewDock #crewStock button{min-width:36px}
+ #crewPanel{--stock:76px}
+}
+@media(max-width:366px){
+ #crewDock{--hub:48px;--cap:34px;--axis:63px}
+ #crewRows strong{font-size:9px}
+ #crewToggle small{font-size:6.5px}
+ .vitals{font-size:10px}
+ #crewRows .vitals small{letter-spacing:0}
+ #crewRows .vitals svg{width:9px}
+}
+@media(max-height:530px){
+ body:has(#crewToggle[aria-expanded=true]) #helm{bottom:3vh;transform:scale(.65)}
+ body:has(#crewToggle[aria-expanded=true]) #crewDock{bottom:calc(4vh + 72px)}
+ body:has(#crewToggle[aria-expanded=true]) :is(#crewLine,#foundCrew,#rxArrival){bottom:auto;top:11vh}
+}
+@media(max-width:420px){#cargo #autoBadge{letter-spacing:.2px;font-size:9px;padding:0 2px}}
+@media(prefers-reduced-motion:reduce){.crewPhoto,.vitals,#crewPersonal,#heatWarning:not([hidden]),#heatWarning.urgent :is(.tempGauge,kbd){animation:none}.portrait,.portrait:before,.crewPhoto:before,.officer,.crewHint,#crewStock button:after{transition:none}}
+#frameMeter{position:fixed;z-index:2;left:3.5vw;top:var(--fps-top);display:flex;align-items:baseline;gap:5px;font:500 10px/var(--fps-height) Bahnschrift,Arial;letter-spacing:.5px;text-shadow:0 1px 4px #020911;pointer-events:none;font-variant-numeric:tabular-nums}
+/* Keep the parchment silhouettes, with a dark steel finish against the water. */
+#crewDock #crewToggle[aria-expanded=true]~#skillsToggle,#crewToggle[aria-expanded=true] .dockMark,
+#crewToggle[aria-expanded=false] :is(.officer,small){display:none}
+#crewDock:has(:where(#crewPanel)[hidden]){
+ --dial:clamp(52px,6.4vh,60px);display:flex;gap:16px;bottom:0;
+ filter:drop-shadow(0 2px 2px #01080dc4)
+}
+#crewDock:has(#crewPanel[hidden])>button{
+ position:relative;width:var(--dial);height:calc(var(--dial) + 22px);padding-bottom:18px;
+ background:none;outline:none
+}
+.dockMark{
+ --rim:url(#dockNickel);--metal:url(#dockSilver);--key:#dae0df;
+ position:relative;display:block;width:var(--dial);height:var(--dial)
+}
+#crewDock .dockMark svg{width:100%;height:100%;display:block;overflow:visible;stroke:none}
+.dockRim{fill:#0a1014;stroke:#080e12;stroke-width:3.6;transform:translateY(1px)}
+.dockFace{fill:url(#dockSteel);stroke:var(--rim);stroke-width:1.65;filter:url(#dockGrain)}
+.dockBevel{stroke:#080e14;stroke-width:.9;opacity:.85;transform:scale(.925);transform-origin:30px 30px}
+.dockSymbol{fill:var(--metal);filter:drop-shadow(0 1px .6px #02070a)}
+.dockMark kbd{
+ position:absolute;left:50%;bottom:-6px;translate:-50% 0;display:grid;place-items:center;
+ width:25px;height:18px;border-radius:3px;border:1px solid;border-color:#a1aaac #697479 #4c565b;
+ background:linear-gradient(#354148,#131c23 85%);color:var(--key);
+ box-shadow:0 0 0 1px #080e12,0 2px 3px #01070ba8,inset 0 0 0 1px #10181d;
+ font:600 12px/1 Bahnschrift,Arial;text-shadow:0 1px 1px #000
+}
+#crewDock>button:is(:hover,:focus-visible,[aria-expanded=true]) .dockMark{
+ --rim:url(#dockBrass);--metal:url(#dockBrass);--key:#ffdfa3;translate:0 -3px
+}
+#skillsToggle:not(.available[aria-expanded=false]) .dockReady{display:none}
+.dockReady{filter:drop-shadow(0 1px 1px #050b0f)}
+.dockReady path:first-child{fill:url(#dockAmber);stroke:url(#dockBrass);stroke-width:1.15}
+.dockReady path+path{stroke:#fff0c8;stroke-width:1.9;filter:drop-shadow(0 0 1.2px #ffae42)}
+@media(prefers-reduced-motion:no-preference){
+ .dockMark{transition:translate .16s ease-out}
+}
+#frameMeter[hidden],.clean #frameMeter{display:none}
+#frameMeter b{font-size:15px;font-weight:500;letter-spacing:0}
+#frameMeter span{font-size:11px;letter-spacing:0;margin-left:3px;color:#d3e1e6}
+#frameMeter svg{width:46px;height:14px;align-self:center;margin-left:3px;color:#d3e1e6;stroke-width:1.25;filter:drop-shadow(0 1px 2px #020911)}
+#frameMeter.slow svg,#frameMeter.slow b{color:#ffd08a}
+#frameMeter:not([hidden])~#radio{top:calc(var(--fps-top) + var(--fps-height) + clamp(24px,3.2vh,52px))}
+</style>
+<div id="frameMeter" aria-label="Frame rate and frame time"><b>–</b> FPS <span></span><svg viewBox="0 0 46 14" aria-hidden="true"><path/></svg></div>
+<link rel="preload" href="assets/ui/skill-paper.webp" as="image">
+<link rel="preload" href="assets/ui/skill-finial.svg" as="image">
+<link rel="stylesheet" href="src/styles/skills.css">
+<link rel="stylesheet" href="src/styles/hold.css">
+<link rel="preload" href="assets/ui/cargo-manifest.svg" as="image">
+<link rel="stylesheet" href="src/styles/briefing.css">
+<link rel="stylesheet" href="src/styles/settings.css">
+<link rel="stylesheet" href="src/styles/casefiles.css">
+<!-- Shared SVG paints must stay outside the hidden dialog. -->
+<svg class="treeInks" aria-hidden="true" width="0" height="0">
+ <defs>
+  <linearGradient id="skillCopper" x2=".38" y2="1">
+   <stop stop-color="#d17e52"/><stop offset="1" stop-color="#a24629"/>
+  </linearGradient>
+  <linearGradient id="skillMarine" x2=".38" y2="1">
+   <stop stop-color="#396376"/><stop offset="1" stop-color="#163643"/>
+  </linearGradient>
+  <linearGradient id="skillAsh" x2=".38" y2="1">
+   <stop stop-color="#a6927b"/><stop offset="1" stop-color="#75604e"/>
+  </linearGradient>
+  <linearGradient id="skillSlate" x2=".38" y2="1">
+   <stop stop-color="#596368"/><stop offset="1" stop-color="#303a3e"/>
+  </linearGradient>
+  <linearGradient id="dockSteel" x1=".28" y1="0" x2=".6" y2="1">
+   <stop stop-color="#44515a"/><stop offset=".26" stop-color="#26343d"/>
+   <stop offset=".72" stop-color="#111e26"/><stop offset="1" stop-color="#1d272e"/>
+  </linearGradient>
+  <linearGradient id="dockNickel" x1=".18" x2=".66" y2="1">
+   <stop stop-color="#e2e2d8"/><stop offset=".19" stop-color="#849298"/>
+   <stop offset=".39" stop-color="#4b585e"/><stop offset=".57" stop-color="#abb6b7"/>
+   <stop offset=".83" stop-color="#40494e"/><stop offset="1" stop-color="#909698"/>
+  </linearGradient>
+  <linearGradient id="dockSilver" x1=".35" x2=".56" y2="1">
+   <stop stop-color="#fff9e9"/><stop offset=".46" stop-color="#daded9"/>
+   <stop offset=".74" stop-color="#aab7bb"/><stop offset="1" stop-color="#d5d6cb"/>
+  </linearGradient>
+  <linearGradient id="dockBrass" x1=".2" x2=".6" y2="1">
+   <stop stop-color="#fff2d7"/><stop offset=".42" stop-color="#c7ad84"/>
+   <stop offset=".64" stop-color="#f4d7a7"/><stop offset="1" stop-color="#997957"/>
+  </linearGradient>
+  <radialGradient id="dockAmber" cx=".45" cy=".4" r=".58">
+   <stop stop-color="#ce771d"/><stop offset=".72" stop-color="#713b13"/><stop offset="1" stop-color="#301b0d"/>
+  </radialGradient>
+  <filter id="dockGrain" color-interpolation-filters="sRGB">
+   <feTurbulence type="fractalNoise" baseFrequency=".12 1.23" numOctaves="3" seed="14"/>
+   <feColorMatrix values="0.3 0 0 0 -.11  0.3 0 0 0 -.11  0.3 0 0 0 -.11  0 0 0 0 1"/>
+   <feComposite in2="SourceGraphic" operator="arithmetic" k2=".44" k3=".93"/>
+   <feComposite in2="SourceGraphic" operator="in"/>
+  </filter>
+  <g id="dockStud">
+   <circle r="1.45" stroke="#0b1115" stroke-width=".65" fill="url(#dockNickel)"/>
+   <path stroke="#10171a" stroke-width=".65" d="m-.67 .53 1.34-1.06"/>
+  </g>
+  <g id="dockStuds">
+   <use href="#dockStud" x="11" y="30"/>
+   <use href="#dockStud" transform="translate(49 30) rotate(97)"/>
+  </g>
+  <path id="crewPlate" d="M30 2A28 28 0 0 1 57.35 24Q50 30 57.35 36A28 28 0 0 1 2.65 36Q10 30 2.65 24A28 28 0 0 1 30 2Z"/>
+  <path id="upgradePlate" d="M13 4H47A8 8 0 0 0 55 12V48A8 8 0 0 0 47 56H13A8 8 0 0 0 5 48V12A8 8 0 0 0 13 4Z"/>
+  <path id="crewMate" d="M22 23.5c0-4-6.6-4.6-6.6 0v2l.7 2.7 1.2 1.4v1.6l-4.4 2.4-1 4.2h6.3l.8-3.4 4.7-2.9-3.3-1v-1l1.6-2.8Z"/>
+ </defs>
+</svg>
+<dialog id="skillsPanel" aria-labelledby="skillTitle" hidden>
+ <div class="treeWindow">
+  <header class="treeHeader">
+   <div class="treeTotal" title="Installed upgrades"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 1 5 5-5 5-5-5zM2 17l4-4 4 4-4 4zm12 0 4-4 4 4-4 4zM6 13v-3l3-2m9 5v-3l-3-2"/></svg><b id="skillCount"></b></div>
+   <div class="treeZoom" role="group" aria-label="Tree scale">
+    <button id="treeOut" title="Zoom out" aria-label="Zoom out">−</button>
+    <button id="treeHome" title="Reset view · Ctrl + scroll to zoom"></button>
+    <button id="treeIn" title="Zoom in" aria-label="Zoom in">+</button>
+   </div>
+   <h2 id="skillTitle">Upgrades</h2>
+   <div id="treeSwitch" role="group" aria-label="Upgrade pages">
+    <button id="treePage1" aria-controls="skillBoard"><span>Page 1</span></button>
+    <svg viewBox="0 0 12 32" aria-hidden="true"><path d="M6 1v9m0 12v9"/><path fill="currentColor" stroke="none" d="M6 9Q7 15 12 16Q7 17 6 23Q5 17 0 16Q5 15 6 9Z"/></svg>
+    <button id="treePage2" aria-controls="skillBoard"><span>Page 2</span></button>
+   </div>
+   <button id="skillsClose" aria-label="Close" title="Close (Esc)"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+  </header>
+  <div class="treeHeadings"><div id="skillTabs" role="group" aria-label="Upgrade branches"></div></div>
+  <div class="treeBody">
+   <div id="skillViewport" role="group" aria-label="Upgrade tree. Drag or scroll to move. Ctrl + scroll to zoom."><div id="skillBoard"></div></div>
+   <aside class="skillDetail" aria-live="polite">
+    <div id="skillArt" aria-hidden="true"></div>
+    <h3 id="skillName"></h3>
+    <strong id="skillEffect"></strong>
+    <p id="skillInfo"></p>
+    <div id="skillNeed"></div>
+    <div id="skillCost"><span id="skillMaterial"></span><b id="skillStock"></b></div>
+    <button id="skillBuy" type="button" aria-keyshortcuts="T"></button>
+    <span class="holdTime" aria-hidden="true"></span>
+   </aside>
+  </div>
+ </div>
+ <div class="paperRoll" aria-hidden="true"></div>
+ <div class="paperRoll lower">
+  <button id="treeResize" aria-label="Resize parchment" title="Drag up or down to resize · Double-click to reset"></button>
+ </div>
+</dialog>
+<section id="crewDock" aria-label="Ship management">
+ <button id="crewToggle" aria-label="Crew" aria-controls="crewPanel" aria-expanded="false" title="Crew (B)" aria-keyshortcuts="B">
+  <span class="dockMark" aria-hidden="true">
+   <svg viewBox="0 0 60 60">
+    <use class="dockRim" href="#crewPlate"/>
+    <use class="dockFace" href="#crewPlate"/>
+    <use class="dockBevel" href="#crewPlate"/>
+    <use href="#dockStuds"/>
+    <g class="dockSymbol">
+     <g opacity=".72"><use href="#crewMate"/><use href="#crewMate" transform="translate(60) scale(-1 1)"/></g>
+     <path d="M24.5 19 22 16.7l.4-1.4 7.6-2.5 7.6 2.5.4 1.4-2.5 2.3Q30 17.7 24.5 19ZM23.6 21.8l1.6-1.7q4.8-1 9.6 0l1.6 1.7Q30 20.9 23.6 21.8ZM25.5 22.6q4.5-.5 9 0l-.7 4.1-2.5 3-1.3.3-1.3-.3-2.5-3Z"/>
+     <path d="M20 41l1.2-5.6 5.5-3.8 3.3 8 3.3-8 5.5 3.8L40 41ZM28.4 31.8h3.2L30 36Z"/>
+     <path fill="#21303a" d="M30 14.3 31.6 16 30 17.9 28.4 16Z"/>
+    </g>
+   </svg>
+   <kbd>B</kbd>
+  </span>
+  <span class="officer">
+   <svg viewBox="0 0 30 20" aria-hidden="true"><path d="m2 9 9 4m17-4-9 4M5 14l10 5 10-5M15 1l1.7 3.6 4 .5-2.9 2.8.7 4-3.5-1.8-3.5 1.8.7-4-2.9-2.8 4-.5Z"/></svg>
+   <kbd>B</kbd>
+  </span>
+  <small>Crew</small>
+ </button>
+ <button id="skillsToggle" aria-label="Upgrades" aria-controls="skillsPanel" aria-expanded="false" title="Ship upgrades (G)" aria-keyshortcuts="G">
+  <span class="dockMark" aria-hidden="true">
+   <svg viewBox="0 0 60 60">
+    <use class="dockRim" href="#upgradePlate"/>
+    <use class="dockFace" href="#upgradePlate"/>
+    <use class="dockBevel" href="#upgradePlate"/>
+    <use href="#dockStuds"/>
+    <g class="dockSymbol">
+     <path d="M16 25 30 16 44 25V30L30 21 16 30ZM16 35 30 26 44 35V40L30 31 16 40Z"/>
+     <path fill="#182328" opacity=".25" d="M30 16 44 25V30L30 21ZM30 26 44 35V40L30 31Z"/>
+     <path fill="none" stroke="#fff9eb" opacity=".7" stroke-width=".8" d="M16 25 30 16 44 25M16 35 30 26 44 35"/>
+    </g>
+    <g class="dockReady">
+     <path d="M50 1.5 58.5 10 50 18.5 41.5 10Z"/>
+     <path d="M46.6 10h6.8M50 6.6v6.8"/>
+    </g>
+   </svg>
+   <kbd>G</kbd>
+  </span>
+ </button>
+ <div id="crewPanel" hidden>
+  <div id="crewRows" role="group" aria-label="Crew"></div>
+  <div id="crewPersonal"><button id="crewFeed"></button><button id="crewRest"></button></div>
+  <div id="crewStock">
+   <button id="crewMeal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17h20M4 17a8 8 0 0 1 16 0M10 6h4m-2 0v3M5 20h14"/></svg><span id="crewCount"></span></button>
+   <button id="crewCan" hidden></button>
+  </div>
+  <span id="crewNote" role="status"></span>
+ </div>
+</section>
+<aside id="cargo" aria-label="Cargo">
+ <button id="cargoToggle" aria-expanded="false" aria-controls="cargoList" title="Show cargo hold">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 22 7.5v10L12 23 2 17.5v-10L12 2ZM2 7.5 12 13l10-5.5M12 13v10M7 5l10 5.5v4"/></svg>
+  CARGO <b id="cargoTotal">0</b><small id="cargoLimit"></small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+ </button>
+ <button id="autoBadge" hidden title="Disable auto salvage (Caps Lock)"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-2 8M20 4v6h-6M9 15l3-7 3 7m-5-2h4"/></svg>AUTO SALVAGE</button>
+
+ <button id="paperNotice" hidden aria-controls="caseReader" aria-haspopup="dialog">
+  <span></span><strong></strong><small><kbd>N</kbd> <b></b></small>
+ </button>
+ <div id="cargoList" hidden>
+  <div id="holdPaper">
+   <div class="holdTabs">
+    <button id="showGoods" aria-pressed="true" aria-controls="cargoItems">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7l10-5 10 5v10l-10 5-10-5ZM2 7l10 5 10-5M12 12v10M7 4.5l10 5v4"/></svg>Hold
+    </button>
+    <button id="showBlocked" aria-pressed="false" aria-controls="blockList">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h17M3 11h8M3 17h6M14 13l6 6"/><circle cx="17" cy="16" r="5"/></svg>
+     Blocklist <small></small>
+    </button>
+    <button id="closeHold" aria-label="Close">×</button>
+   </div>
+   <div class="holdCapacity">
+    <span>Cargo capacity</span><b id="holdCount"></b>
+    <progress id="holdMeter" aria-label="Cargo capacity"></progress>
+   </div>
+   <section id="blockList" hidden>
+    <p>Marked items go overboard during salvage. Cargo already on board stays in the hold.</p>
+    <div id="blockItems"></div>
+    <button id="allowAll">Clear list</button>
+   </section>
+   <div id="cargoItems" role="group" aria-label="Cargo"></div>
+   <div id="cargoDetail">
+    <strong id="cargoFocus"></strong>
+    <div id="cargoQuantity" hidden>
+     <button class="less" aria-label="Remove one">−</button>
+     <output class="amount" aria-label="To jettison"></output>
+     <button class="more" aria-label="Add one">+</button>
+     <button class="all">All</button>
+    </div>
+   </div>
+   <div id="discard" hidden>
+    <button id="discardCancel"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg>Clear selection</button>
+    <button id="throwCargo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v12m-5-5 5 5 5-5M2 18q2.5-3 5 0t5 0 5 0 5 0M2 22q2.5-3 5 0t5 0 5 0 5 0"/></svg>Jettison <output id="discardTotal"></output></button>
+   </div>
+  </div>
+ </div>
+ <div id="cargoReceipt" role="log" aria-label="Added to hold" aria-relevant="additions" hidden></div>
+</aside>
+<button id="collect" hidden aria-keyshortcuts="F">
+ <svg viewBox="0 0 36 36" aria-hidden="true">
+  <circle cx="18" cy="18" r="16" stroke="currentColor" stroke-opacity=".68" fill="none"/>
+  <circle id="collectDial" cx="18" cy="18" r="16" transform="rotate(-90 18 18)" pathLength="100"/>
+
+  <path class="manualKey" d="M14.5 23.5v-11h7.4m-7.4 5.2h5.6" stroke-width="2"/>
+  <path class="autoKey" d="M13 24l5-12 5 12m-8-4h6" stroke-width="2"/>
+ </svg>
+ <span><span id="collectTitle"></span><span id="collectHint"></span><span id="collectMode"></span></span>
+</button>
+<div id="foundCrew" hidden role="status"><small></small><span></span></div>
+<aside id="radio" hidden aria-label="Radio signals">
+ <button id="rxRestore" hidden aria-label="Show saved signals" title="Show saved signals" aria-controls="rxNav">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="1.7"/><path d="M8 6a5.7 5.7 0 0 0 0 8M16 6a5.7 5.7 0 0 1 0 8M5 3a10 10 0 0 0 0 14M19 3a10 10 0 0 1 0 14M12 12v9M9 21h6"/></svg>
+  <span id="rxSavedCount"></span>
+ </button>
+ <div id="rxNav" hidden aria-label="Saved signals">
+  <button id="rxClose" aria-label="Minimize saved signals" title="Minimize" aria-controls="rxNav"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 12l6-6 6 6"/></svg></button>
+  <div id="rxHistory"></div>
+ </div>
+ <template id="rxTemplate">
+  <div class="rxRow">
+   <button class="rxChoose" aria-keyshortcuts="R" title="Hold to listen">
+    <span class="rxKey">
+     <svg viewBox="0 0 32 32" aria-hidden="true">
+    <circle cx="16" cy="16" r="14" opacity=".42"/>
+    <circle class="rxProgress" cx="16" cy="16" r="14" pathLength="100" transform="rotate(-90 16 16)"/>
+    <path class="rxLetter" fill-rule="evenodd" d="M12 11h4.3c2.3 0 3.6 1.2 3.6 3.1 0 1.4-.7 2.4-2 2.9l2.4 4h-2.4l-2.1-3.7h-1.7V21H12Zm2.1 1.8v2.8h2.1c1 0 1.6-.5 1.6-1.4s-.6-1.4-1.6-1.4Z"/>
+    <path class="rxTouch" d="M12 10l10 6-10 6Z"/>
+   </svg>
+    </span>
+    <span><span class="rxTitle"></span><span class="rxInstruction">Hold to listen</span></span>
+   </button>
+   <button class="rxReplay" hidden>
+    <span class="rxTitle"></span>
+    <span class="rxAction"><svg viewBox="0 0 18 18" aria-hidden="true"><path/></svg><span></span></span>
+   </button>
+   <button class="rxBearing" title="The arrow points to the signal relative to the bow. Click for details." aria-expanded="false">
+    <span class="rxDial"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1 17 18 10 14 3 18Z"/><path fill="#071d30" opacity=".38" d="M10 1v13l7 4Z"/></svg></span>
+    <span><span class="rxGuide"><span class="rxCourse"></span><kbd class="rxHelm"></kbd></span><span class="rxMeters"><span class="rxRange"></span><span class="rxTrend"></span></span></span>
+   </button>
+   <span class="rxDetails" hidden><span></span><span title="True bearing and nautical miles"></span></span>
+  </div>
+ </template>
+ <div id="rxCenter">
+  <div id="rxQueue" hidden>
+   <header id="rxStation">
+    <span id="rxHeading">NEW SIGNAL</span>
+    <span id="rxPager" hidden title="Switch signal (Q)">
+     <kbd>Q</kbd>
+     <button id="rxPrev" aria-label="Previous signal"><svg viewBox="0 0 20 20"><path d="M13 4l-6 6 6 6"/></svg></button>
+     <span id="rxCount" aria-live="polite"></span>
+     <button id="rxNext" aria-label="Next signal" aria-keyshortcuts="Q"><svg viewBox="0 0 20 20"><path d="m7 4 6 6-6 6"/></svg></button>
+    </span>
+   </header>
+   <div id="rxPending"></div>
+  </div>
+ <div id="rxPlayback" hidden>
+  <header>
+   <svg id="rxBars" viewBox="0 0 20 18" aria-hidden="true" style="stroke-width:2.5"><path d="M2 16v-2"/><path d="M7 16v-6"/><path d="M12 16V6"/><path d="M17 16V2"/></svg>
+   <span id="rxChannel"></span>
+  </header>
+  <svg id="rxWave" viewBox="0 0 208 26" preserveAspectRatio="none" aria-hidden="true"><path/></svg>
+  <div id="rxText" role="status"></div>
+ </div>
+ </div>
+</aside>
+<div id="rxArrival" role="status"></div>
+
+<aside id="filterAlert" role="status" hidden>
+ <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="1.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>
+ Research unavailable.
+</aside>
+<div id="crewLine" hidden role="status"><small></small><span></span></div>
+<section id="undertow" hidden>
+ <i class="dialDanger" aria-hidden="true"></i>
+ <div>
+  <small></small><span role="status"></span>
+  <aside class="strain">
+   <button id="breakDial" type="button" aria-labelledby="dialHint dialCount" aria-keyshortcuts="Space">
+    <i class="dialCells" aria-hidden="true"></i>
+    <i class="dialNeedle" aria-hidden="true"></i>
+    <i class="dialPulse" aria-hidden="true"></i>
+    <b id="dialCount"></b>
+   </button>
+   <label for="breakDial"><kbd>Space</kbd><b id="dialHint"></b></label>
+  </aside>
+ </div>
+</section>
+<div id="timebox">
+<button id="clock" aria-expanded="false" title="Set time"><svg viewBox="0 0 24 24" id="skyIcon"></svg><span id="digits">18:34</span><span hidden id="period">Dusk</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+<div id="panel" hidden>
+<div><button data-hour="366">Dawn</button><button data-hour="720">Day</button><button data-hour="1114">Dusk</button><button data-hour="1260">Night</button><button data-hour="0">Midnight</button></div>
+<input type="range" id="hour" min="0" max="1439" value="1114" aria-label="Time of day">
+<label>Time scale<select id="rate"><option value="0">Frozen</option><option value="0.01666666667">Real time</option><option selected value="1">1 day / 24 min</option><option value="6">1 day / 4 min</option><option value="24">1 day / 1 min</option></select></label>
+</div>
+</div>
+<section id="helm" aria-label="Helm controls">
+<button id="seaChart" type="button" hidden></button>
+<div id="helmAlerts">
+<button id="cutEngine" hidden aria-keyshortcuts="E" title="Click to shut down the engine"><kbd>E</kbd>Stop engine</button>
+<span id="chainState" role="status" hidden></span>
+<div id="heat" role="status" hidden></div>
+</div>
+<div class="dial">
+ <div class="knotMeter">
+  <span id="speed" aria-label="Speed"></span><small>KN</small>
+ </div>
+ <div class="switches">
+ <button class="device" id="ignition" aria-pressed="true" aria-label="Engine" aria-keyshortcuts="E">
+  <kbd>E</kbd>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M6.3 5.6a9 9 0 1 0 11.4 0"/></svg>
+  <span role="status"></span>
+ </button>
+ <button class="device" id="anchor" aria-pressed="false" aria-keyshortcuts="V X" aria-label="Drop or weigh anchor" title="Drop or weigh anchor (V)">
+  <kbd>V</kbd>
+  <svg viewBox="0 0 32 32" aria-hidden="true"><circle class="depth" cx="16" cy="16" r="16" pathLength="100"/><g><circle cx="16" cy="6" r="3.2"/><path d="M16 9.5v18M9 12h14M6 19q1 6 10 9 9-3 10-9"/><path fill="currentColor" d="m4 22 1-6 5 3-3 1Zm24 0-1-6-5 3 3 1Z" stroke-width="1"/></g></svg>
+  <span>Drop anchor</span>
+ </button>
+</div>
+<div id="controls"><i></i><b></b><input type="range" id="throttle" aria-label="Target speed (knots)" min="-6" max="22" step=".01" value="3" title="Ahead · W / Slow down and reverse · S"></div>
+<div id="helmFoot">
+ <button id="boost" aria-keyshortcuts="Shift" aria-pressed="false" title="Hold to boost"><kbd>SHIFT</kbd>Boost</button>
+ <output id="target" for="throttle"></output>
+  <div class="bearingReadout"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 0 11 11 6 8 1 11Z"/></svg><span id="course"></span></div>
+ <button id="repair" hidden title="Set time scale">Engine failure <b></b></button>
+</div>
+</div>
+</section>
+<footer><div hidden><div class="stats"><span id="log"></span></div></div>
+<div id="touch"><button data-k="a">←</button><button data-k="d">→</button><button data-k="s">−</button><button data-k="w">+</button></div>
+<nav aria-label="Game controls">
+ <button id="cam" title="Orbit camera (C)" aria-label="Auto camera"><svg viewBox="0 0 24 24"><path d="M3 9q0-2 2-2h2l2-3h6l2 3h2q2 0 2 2v9q0 2-2 2H5q-2 0-2-2Z"/><circle cx="12" cy="13" r="4"/><path d="M18 10h.1"/></svg></button>
+ <button id="sound" title="Sound (M)" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3Z"/><path id="waves" d="M17 9l5 6m0-6-5 6"/></svg></button>
+ <button id="full" title="Fullscreen (Alt + Enter)" aria-keyshortcuts="Alt+Enter" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+ <button id="pause" title="Pause (Space)" aria-label="Pause"><span>Ⅱ</span><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></svg></button>
+ <button id="settings" title="Settings" aria-label="Settings" aria-controls="options" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="m10 2-.6 2.6-2 .9-2.4-1.2-2 3.5 2 1.7v5l-2 1.7 2 3.5 2.4-1.2 2 .9L10 22h4l.6-2.6 2-.9 2.4 1.2 2-3.5-2-1.7v-5l2-1.7-2-3.5-2.4 1.2-2-.9L14 2Z"/><circle cx="12" cy="12" r="3.4"/></svg></button>
+</nav>
+<section id="options" aria-label="Settings" hidden>
+ <header class="optionsHead">
+  <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10.5"/><circle cx="16" cy="16" r="3"/><path d="M16 1v12m0 6v12M1 16h12m6 0h12M5.4 5.4l8.5 8.5m4.2 4.2 8.5 8.5M5.4 26.6l8.5-8.5m4.2-4.2 8.5-8.5"/></svg>
+  <h2>Settings</h2>
+  <img class="gameLogo" alt="SILENMARE" width="102" height="34" src="assets/brand/silenmare.png">
+  <button id="optionsClose" aria-label="Close" title="Close (Esc)"><kbd>Esc</kbd><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+ </header>
+ <div id="optionTabs" role="tablist" aria-label="Settings">
+  <button role="tab" aria-selected="true" id="generalTab" aria-controls="generalOptions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10M7 4h4v4H7zm6 6h4v4h-4zm-6 6h4v4H7z"/></svg>General</button>
+  <button role="tab" aria-selected="false" id="soundTab" aria-controls="soundOptions" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6M8 6v12M12 3v18M16 8v8M20 5v14"/></svg>Sound</button>
+  <button role="tab" aria-selected="false" id="adminTab" aria-controls="adminOptions" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3.5 5v6c0 5 4 9 8.5 11 4.5-2 8.5-6 8.5-11V5ZM8 13l4-4 4 4"/></svg>Admin</button>
+ </div>
+ <div class="optionsBody">
+  <section id="generalOptions" role="tabpanel" aria-labelledby="generalTab">
+   <div id="language" role="group" aria-labelledby="languageLabel">
+    <span id="languageLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>Language</span>
+    <button type="button" lang="en" aria-pressed="true">English</button>
+    <button type="button" lang="tr" aria-pressed="false">Türkçe</button>
+   </div>
+   <button id="toggleFPS" class="optionSwitch" aria-pressed="true" aria-keyshortcuts="F3">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H3zM8 21h8m-4-4v4M6 12h2l2-4 3 6 2-4h3"/></svg><span>FPS counter <kbd>F3</kbd></span><b>On</b><i></i>
+   </button>
+   <button id="autoCargo" class="optionSwitch" aria-pressed="false" aria-keyshortcuts="CapsLock">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></svg><span>Auto salvage <small></small></span><b>Off</b><i></i>
+   </button>
+   <div class="optionSection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12v9m-4 0h8M8 6a5.7 5.7 0 0 0 0 8m8-8a5.7 5.7 0 0 1 0 8M5 3a10 10 0 0 0 0 14M19 3a10 10 0 0 1 0 14M10 10a2 2 0 1 1 4 0 2 2 0 1 1-4 0"/></svg>RADIO MISSIONS<b id="missionCount">0 / 4</b></div>
+   <button id="briefingCall" class="optionAction" aria-controls="briefingInvite">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8Z"/></svg><span>President’s message</span><small>OSWO · B-650</small>
+   </button>
+   <button id="resetTen" class="optionAction" aria-controls="briefingInvite" disabled>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20v12H2zM6 9v6m4-6v6m4-6v6m4-6v6"/></svg><span>10th container call</span><small>0 / 10</small>
+   </button>
+   <button id="dangerCall" class="optionAction">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20ZM12 10v4m0 3v.3"/></svg><span>Danger signal</span><small>VHF 13 · 19:00</small>
+   </button>
+   <div class="resetRow"><button id="renew"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.4 7M4 5v6h6"/></svg>Reset missions</button>
+    <small id="renewStatus" role="status">21:30 · 22:30 · 00:02</small>
+   </div>
+  </section>
+  <section id="soundOptions" role="tabpanel" aria-labelledby="soundTab" hidden>
+   <fieldset id="volumes"><legend>AUDIO LEVELS<button id="muteAll" type="button"></button></legend></fieldset>
+  </section>
+  <section id="adminOptions" role="tabpanel" aria-labelledby="adminTab" hidden>
+   <div class="optionSection">Voyage cheats</div>
+   <button id="adminPapers" class="adminAction" aria-haspopup="dialog" aria-controls="caseReader">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h16v15q0 3-3 3H5a3 3 0 0 1-3-3V7h3zm0 0v15M9 7h8m-8 4h3v5H9zm6 0h2m-2 4h2"/></svg>
+    <span><strong>View all newspaper clippings</strong><small>Preview includes OSWO memos.</small></span><b></b>
+   </button>
+   <button id="adminUnlock" class="adminAction">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14l8-8 4 4-8 8-5 1zM14 8l4-5 3 3-5 4M11 15l6 6 4-4-6-6M4 7l4 4 3-3-4-4-4-1Z"/></svg>
+    <span><strong>Unlock all upgrades</strong><small>No materials required.</small></span><b></b>
+   </button>
+   <button id="adminTen" class="adminAction" aria-controls="briefingInvite">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20v12H2zM6 9v6m4-6v6m4-6v6m4-6v6"/></svg><span><strong></strong><small>Play the call from Voss.</small></span><b></b>
+   </button>
+   <button id="adminSupplies" class="adminAction">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h20v13H2zM8 7V4h8v3M2 12h20M9 16h6m-3-3v6"/></svg>
+    <span><strong>Add materials</strong><small></small></span><b></b>
+   </button>
+   <div id="adminNotice" role="status"></div>
+  </section>
+ </div>
+</section>
+</footer>
+<div id="oswoDispatch">
+<aside id="briefingInvite" hidden aria-labelledby="briefingName">
+ <div class="vossCard">
+  <button type="button" id="briefingListen">
+   <img src="assets/images/severin-voss.png" alt="" width="46" height="48">
+   <span class="speaker"><strong id="briefingName">Severin Voss</strong><small>4th President of OSWO Shipping</small></span>
+   <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2v12L14 8Z"/></svg>
+  </button>
+  <button type="button" id="briefingDismiss" aria-label="Close">×</button>
+  <span class="vossMeter" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><i></i></span>
+  <div class="dispatchTrack" aria-hidden="true"><i></i></div>
+ </div>
+</aside>
+<aside id="oswoTask" hidden role="status" aria-atomic="true">
+ <i class="taskRoll" aria-hidden="true"></i>
+ <img src="assets/ui/oswo-seal.png" width="44" height="44" alt="OSWO">
+ <div class="taskBody">
+  <div class="taskHeader"><b id="taskStatus"></b><span id="taskCount"></span></div>
+  <strong id="taskObjective"></strong>
+  <div class="taskTrack" aria-hidden="true"><i></i></div>
+ </div>
+</aside>
+<button id="paperTab" hidden aria-controls="caseReader" aria-haspopup="dialog" aria-keyshortcuts="N">
+ <i aria-hidden="true"></i><span aria-live="polite"><small></small><strong></strong></span><kbd>N</kbd>
+</button>
+<div id="heatWarning" role="alert" hidden>
+ <div class="tempGauge" aria-hidden="true">
+  <svg viewBox="0 0 32 32"><path d="M12.8 17V7a3.2 3.2 0 0 1 6.4 0v10a6 6 0 1 1-6.4 0ZM16 12v10M22.5 7H25m-2.5 4H24m-1.5 4H25"/><circle fill="currentColor" cx="16" cy="22" r="1.6"/></svg>
+ </div>
+ <div class="tempText"><strong>Release Shift</strong><b></b></div>
+ <kbd aria-hidden="true">SHIFT ↑</kbd>
+</div>
+</div>
+<dialog id="caseReader" aria-labelledby="caseTitle">
+ <aside class="caseSpine">
+  <header>
+   <div>B-650 <span id="fileTotal"></span></div>
+   <h2 id="caseTitle">Ship’s archive</h2>
+  </header>
+  <div id="fileIndex" role="group" aria-label="Recovered papers"></div>
+  <div class="caseMark" aria-hidden="true">OSWO MARINER</div>
+ </aside>
+ <section class="caseDesk">
+  <div class="caseTools">
+   <strong id="paperKind"></strong>
+   <button id="paperBack" aria-label="Previous document"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+   <span id="paperPosition"></span>
+   <button id="paperNext" aria-label="Next document"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+   <button id="paperClose" autofocus aria-label="Close" title="Close (Esc)"><svg viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></svg></button>
+  </div>
+  <div id="paperScroll" tabindex="0">
+   <article id="caseSheet" aria-labelledby="fileHeading">
+    <header class="newsHead">
+     <div class="nameplate">Silenmare Post</div>
+     <div class="newsLine"><span>Harbour edition</span><span id="fileDate"></span><span id="issueNo"></span></div>
+    </header>
+    <header class="memoHead">
+     <img src="assets/ui/oswo-seal.png" alt=""><div><strong>OSWO</strong> SHIPPING</div>
+     <b>Confidential</b>
+    </header>
+    <div class="memoLine"><span id="memoDesk"></span><span id="memoRef"></span></div>
+    <h3 id="fileHeading"></h3>
+    <figure><div><img id="filePicture" alt=""></div><figcaption></figcaption></figure>
+    <div class="paperStory"><p></p><p></p><p></p></div>
+    <div class="signOff"></div>
+    <div class="marginNote"></div>
+   </article>
+  </div>
+ </section>
+</dialog>
+<audio id="assignmentAudio" preload="none"></audio>
+<div id="briefingLine" class="shipSubtitle" role="status" hidden>
+ <small>President</small><span id="briefingCaption"></span>
+</div>
+<div id="captainLine" class="shipSubtitle" role="status" hidden>
+ <small>Captain</small><span>I'm sick of this company's threats.</span>
+</div>
+<script src="dist/game.js"></script></html>

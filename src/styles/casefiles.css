@@ -1,0 +1,236 @@
+/* A steel-edged pennant hanging from the right. */
+#cargoToggle,#paperNotice{
+ --edge:polygon(0 50%,18px 0,100% 0,100% 100%,18px 100%);
+ position:relative;isolation:isolate;justify-content:flex-end;
+ border-radius:0;background:none;filter:drop-shadow(0 2px 3px #0106099c)
+}
+#cargoToggle{height:36px;min-width:178px;padding:0 13px 0 25px;gap:8px;font-size:12px}
+#cargoToggle:before,#cargoToggle:after,#paperNotice span:before,#paperNotice span:after{
+ content:"";position:absolute;inset:0;clip-path:var(--edge);z-index:-1;
+ background:linear-gradient(90deg,#f5e7c8,#becbccb0 22%,#bcced06b 62%,#b4cecc1f)
+}
+#cargoToggle:after,#paperNotice span:after{
+ inset:1px 0 1px 1.6px;background:linear-gradient(100deg,#10222be6,#071015ce 42%,#070c13a6)
+}
+#cargoToggle:hover:after,#cargoToggle[aria-expanded=true]:after{background:#0e2028ed}
+#cargoToggle svg:first-child{width:22px;height:22px;color:#fae6bc;stroke-width:1.5;margin-right:4px}
+#cargoToggle svg:last-child{width:14px}
+#cargoTotal{font-size:16px;min-width:24px;text-align:right}
+#cargoLimit{font-size:13px}
+#cargoToggle b:after{
+ content:"";position:absolute;height:2px;bottom:0;left:23px;right:0;
+ background:linear-gradient(90deg,#efd297 var(--fill,0%),transparent var(--fill,0%))
+}
+#cargoToggle.full b:after{background:#f19a69}
+#cargoToggle small:before{
+ content:"";position:absolute;right:calc(100% - 3px);top:14px;width:30px;height:9px;
+ background:#e0d9c4;clip-path:polygon(0 45%,44% 45%,61% 0,78% 42%,100% 42%,100% 58%,78% 58%,61% 100%,44% 55%,0 55%,0 45%,48% 47%,61% 78%,71% 50%,61% 22%,48% 50%);
+ filter:drop-shadow(0 0 4px #000);pointer-events:none
+}
+#paperNotice{
+ display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:3px;
+ width:min(232px,85vw);height:auto;padding:0 0 13px;margin-top:9px;pointer-events:auto;
+ background:linear-gradient(90deg,transparent,#061014b0 25%,#050b11a0);text-shadow:0 1px 3px #000;
+ mask-image:linear-gradient(#000 82%,transparent)
+}
+#paperNotice span{
+ position:relative;isolation:isolate;display:flex;align-items:center;gap:8px;
+ font:600 13px "Segoe UI",sans-serif;letter-spacing:.55px;color:#fcecd1;
+ padding:7px 12px 7px 52px
+}
+#paperNotice span:after{
+ background:url("../../assets/ui/oswo-seal.png") 21px center/21px no-repeat,linear-gradient(95deg,#14252ced,#060f19ed 60%,#0a1319af)
+}
+#paperNotice strong,#paperNotice small{padding:0 9px 0 30px}
+#paperNotice strong{font:17px/1.35 Georgia,serif;color:#fffbf2}
+#paperNotice small{display:flex;align-items:center;gap:6px;color:#ebdaba}
+#paperNotice b{font:12px "Segoe UI",sans-serif}
+#paperNotice kbd,#paperTab kbd{
+ display:inline-grid;place-items:center;border-radius:3px;min-width:19px;height:18px;
+ border:1px solid currentColor;font:600 11px Bahnschrift,Arial
+}
+#cargo:has(#cargoList:not([hidden])) #paperNotice,body:has(#skillsPanel[open]) #paperNotice{display:none}
+/* Keep each find legible against both the sky and the dark water. */
+#cargoReceipt>div{
+ position:relative;isolation:isolate;display:flex;align-items:center;justify-content:flex-end;
+ gap:9px;color:#f2ece1;text-shadow:0 1px 3px #000,0 0 6px #000;background:none
+}
+#cargoReceipt>div:before{
+ content:"";position:absolute;inset:-5px -4px;z-index:-1;pointer-events:none;
+ background:linear-gradient(90deg,#060504aa,#060504eb 68%,#070605a8),var(--hud-grain);
+ background-blend-mode:multiply;filter:blur(2px);
+ mask-image:linear-gradient(90deg,transparent,#000 43% 82%,#0007),linear-gradient(transparent,#000 31% 69%,transparent);
+ mask-composite:intersect
+}
+/* A scrap tucked below the objective. The paper can tear without clipping the label. */
+#paperTab{
+ margin:10px 0 0 -5px;position:relative;isolation:isolate;pointer-events:auto;
+ display:flex;justify-content:flex-start;align-items:center;width:200px;max-width:92vw;
+ gap:10px;height:54px;padding:4px 21px 4px 17px;white-space:nowrap;
+ color:#32281c;text-align:left;background:none;
+ filter:drop-shadow(1px 3px 3px #050805ab)
+}
+#paperTab:before{
+ content:"";position:absolute;inset:0;z-index:-1;clip-path:var(--cut);
+ background:linear-gradient(96deg,#73492244,transparent 22%,#fff8db64 58%,#a1754442),
+  url("../../assets/ui/skill-paper.webp") center/128% 134%,#eadbbb;
+ box-shadow:inset -6px 0 10px #8c5f314b
+}
+#paperTab:hover:before{filter:brightness(1.12)}
+#paperTab.unread{width:252px}
+#paperTab span{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px}
+#paperTab small{font:700 10px/1.4 "Segoe UI",Arial;letter-spacing:1.2px;color:#76462b;text-transform:uppercase}
+#paperTab strong{font:700 14px/1.2 Georgia,serif;white-space:normal;overflow-wrap:anywhere}
+#paperTab:not(.unread) strong{font:600 14px/1.25 Bahnschrift,Arial}
+#paperTab kbd{color:#63472b;background:#fff9dc52}
+#paperTab i{
+ position:relative;width:25px;height:30px;transform:rotate(-9deg);
+ border:1px solid #705b3f;box-shadow:1px 2px 1px #543b2766,3px 2px #c9ae7c;
+ background:linear-gradient(#513721,#513721) center 3px/18px 3px no-repeat,
+  linear-gradient(#836748,#836748) 3px 8px/8px 9px no-repeat,
+  repeating-linear-gradient(#776647 0 1px,transparent 1px 3px) center 8px/18px 17px no-repeat,#f5e9c7
+}
+#paperTab.unread i:after{content:"";position:absolute;bottom:-2px;right:-3px;width:11px;height:11px;background:#9e3925;border-radius:50%;box-shadow:0 0 0 1px #832410,0 1px 3px #301911;outline:1px solid #ffc58880;outline-offset:-2px}
+@media(prefers-reduced-motion:no-preference){
+ #paperTab.arrived.unread{animation:paperArrival .62s ease-out}
+ #paperNotice:not([hidden]){animation:noticeIn .45s ease-out}
+ @keyframes noticeIn{from{opacity:0;transform:translateX(42px)}}
+ @keyframes paperArrival{from{opacity:0;transform:translateX(-80px)}55%{filter:brightness(1.15)}}
+}
+/* A loose clipping under the reading light. The index floats beside the page. */
+#caseReader{
+ --brass:#ebc787;--rule:#d4b7855c;--dim:#c3c8c5;
+ position:fixed;inset:0;margin:auto;padding:0;isolation:isolate;
+ width:min(998px,96vw);height:min(750px,94dvh);max-width:none;max-height:none;
+ background:none;border:0;overflow:visible;
+ color:#f6e8d2;font:13px/1.4 "Segoe UI",sans-serif
+}
+#caseReader[open]{display:grid;grid-template-columns:clamp(216px,24%,254px) minmax(0,1fr);gap:22px;grid-template-rows:100%}
+#caseReader::backdrop{
+ background:radial-gradient(ellipse at 58% 46%,#19222272,#030b11c9 67%,#010508ed);
+ backdrop-filter:blur(8px) saturate(.55)
+}
+#caseReader button{background:none;border-radius:0;padding:0;color:inherit}
+#caseReader button:hover:not(:disabled){color:#ffdd98;filter:brightness(1.2)}
+#caseReader :focus-visible,#paperTab:focus-visible{outline:1px solid var(--brass,#ffd592);outline-offset:-2px}
+#caseReader button:disabled{opacity:.3;cursor:default}
+.caseSpine{
+ display:flex;flex-direction:column;position:relative;min-height:0;padding:36px 0 16px 8px;
+ text-shadow:0 1px 3px #000,0 2px 10px #0007
+}
+.caseSpine header{padding:0 9px 16px;border-bottom:1px solid var(--rule)}
+.caseSpine header div,.caseMark,.caseTools strong{
+ font:600 11px Bahnschrift,"Segoe UI",sans-serif;text-transform:uppercase;color:var(--brass);letter-spacing:2px
+}
+#fileTotal{float:right;letter-spacing:1px;font-variant-numeric:tabular-nums}
+#caseTitle{margin:8px 0 0;font:normal 27px/1.2 Georgia,serif;color:#fff6de}
+#fileIndex,#paperScroll{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b1a4806b transparent}
+#fileIndex *,#fileIndex,#paperScroll,#paperScroll *{touch-action:pan-y}
+#fileIndex{position:relative;flex:0 1 auto;min-height:0;margin-block:8px 12px}
+#fileIndex button{
+ display:flex;align-items:center;position:relative;gap:13px;text-align:left;width:100%;height:auto;
+ min-height:clamp(52px,8.2vh,68px);padding:9px 14px 9px 10px;
+ font:16px/1.25 Georgia,serif;text-shadow:inherit;color:#eee6d8
+}
+#fileIndex button:before{
+ content:"";position:absolute;inset:0 12px 0 6px;
+ background:linear-gradient(90deg,transparent,#e1c88f48 26%,transparent) bottom/100% 1px no-repeat
+}
+#fileIndex button[aria-current=true]{
+ background:linear-gradient(100deg,transparent,#dcb2702b 18%,#bc81492c 50%,transparent);
+ color:#ffe2aa
+}
+#fileIndex b{font:13px Bahnschrift,Arial;color:#ddc591;letter-spacing:.4px;position:relative}
+#fileIndex button[aria-current=true] b:before{
+ content:"";position:absolute;inset:50% auto auto 50%;width:21px;height:21px;
+ border:1px solid #ebc787b3;transform:translate(-50%,-50%) rotate(45deg)
+}
+#fileIndex small{display:block;margin-top:4px;font:11px "Segoe UI",sans-serif;color:var(--dim);letter-spacing:.4px}
+#fileIndex .unread:after{content:"";position:absolute;right:5px;width:6px;height:6px;background:#f8cd73;box-shadow:0 0 7px #fcbd4aac;transform:rotate(45deg)}
+.caseMark{display:flex;align-items:center;justify-content:center;gap:9px;font-size:10px;letter-spacing:2.5px;opacity:.75;padding-top:9px}
+.caseMark:before,.caseMark:after{content:"";height:1px;flex:1;background:var(--rule)}
+.caseDesk{position:relative;display:flex;min-height:0;min-width:0;flex-direction:column}
+.caseTools{display:flex;align-items:center;padding:0 18px 0 26px;gap:6px;flex:none;text-shadow:0 2px 3px #000}
+.caseTools strong{margin-right:auto}
+.caseTools button{height:33px;width:32px}
+#caseReader #paperClose{border-left:1px solid var(--rule);margin-left:5px;padding-left:9px;width:41px}
+#paperPosition{font:13px Bahnschrift,Arial;color:#eee4d3;font-variant-numeric:tabular-nums}
+#paperScroll{
+ position:relative;flex:1;min-height:0;padding:9px 12px 12px;
+ filter:drop-shadow(3px 5px 2px #0006) drop-shadow(6px 12px 16px #0006)
+}
+#caseSheet{
+ position:relative;isolation:isolate;min-height:100%;color:#28211a;
+ padding:clamp(29px,3vw,43px) clamp(32px,4vw,54px);background:#dfcea7;
+ box-shadow:inset 0 0 52px #78480e73;transform:rotate(-.72deg)
+}
+#caseSheet:before,#caseSheet:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+#caseSheet:before{background:url("../../assets/ui/skill-paper.webp") center/113% 116%;mix-blend-mode:multiply;opacity:.85}
+#caseSheet:after{
+ background:
+  radial-gradient(ellipse 78px 74px at 93% 91%,#93501b0a 67%,#99521826 73%,transparent 78%),
+  linear-gradient(93deg,transparent 47%,#5c361818 49.6%,#fffcdf5e 49.9%,transparent 52%),
+  linear-gradient(178deg,transparent 64%,#5837001c 66%,#ffffff72 66.45%,transparent 68%),
+  radial-gradient(ellipse at 87% 101%,#89571c51,transparent 29%),
+  radial-gradient(ellipse at 5% 2%,#7e472224,transparent 42%);
+ opacity:.9
+}
+#fileHeading{margin:16px 0 18px;font:700 26px/1.12 Georgia,"Times New Roman",serif;letter-spacing:-.65px;text-wrap:balance}
+.paperStory p{margin:0 0 1em}
+.paperStory p:last-child{margin-bottom:0}
+/* Ink and coarse halftone on a clipped harbour edition. */
+#caseSheet[data-type=news]{background:#eee9da;padding-block:28px 32px}
+#caseSheet[data-type=news]:before{filter:grayscale(.56);opacity:.68}
+.nameplate{text-align:center;font:900 42px/1.13 "Times New Roman",serif;letter-spacing:-2px;border-top:2px solid;padding-block:2px}
+.newsLine{
+ display:flex;justify-content:space-between;gap:8px;font:700 11px/1.4 Georgia,serif;
+ border-top:3px double;border-bottom:1px solid;padding:4px 1px;text-transform:uppercase;letter-spacing:.75px
+}
+#caseSheet[data-type=news] h3{font:700 31px/1.04 "Times New Roman",serif;margin:12px 0 11px;text-align:center;letter-spacing:-.55px}
+#caseSheet figure{margin:0 0 12px;mix-blend-mode:multiply}
+#caseSheet figure div{width:100%;aspect-ratio:3/1;max-height:clamp(105px,23.5vh,194px);position:relative;overflow:hidden;background:#d5cbb3}
+#filePicture{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;filter:grayscale(1) brightness(3.7) contrast(1.24)}
+#caseSheet[data-id=kestrel] #filePicture{object-position:50% 47%;filter:grayscale(1) brightness(4.5) contrast(.96)}
+#caseSheet figure div:after{
+ content:"";position:absolute;inset:0;opacity:.7;
+ background:radial-gradient(circle,#282214b0 .5px,transparent 1px) 0 0/3px 3px,var(--hud-grain);mix-blend-mode:overlay
+}
+#caseSheet figcaption{padding-block:5px;border-bottom:1px solid #54483c87;font:italic 12px/1.3 Georgia,serif}
+[data-type=news] .paperStory{columns:2;column-gap:28px;column-rule:1px solid #59472b4d;font:clamp(17px,2.39vh,19px)/1.34 "Times New Roman",serif}
+[data-type=news] .paperStory p{margin-bottom:.5em}
+[data-type=news] .paperStory p:first-child:first-letter{float:left;font:700 3em/.8 Georgia,serif;margin:.08em 4px 0 0}
+@media(max-height:680px) and (min-width:761px){
+ #fileIndex button{min-height:46px;padding-block:5px}
+ .caseSpine{padding-block:16px 12px}
+ .caseSpine header{padding-bottom:9px}
+ #caseSheet,#caseSheet[data-type=news]{padding-block:21px}
+ .nameplate{font-size:32px}
+ #caseSheet[data-type=news] h3{font-size:27px;margin-block:8px}
+ #caseSheet figure div{max-height:clamp(89px,21vh,127px)}
+ [data-type=news] .paperStory{font-size:16px}
+ #fileHeading{margin-block:10px}
+}
+@media(max-width:760px){
+ #caseReader[open]{display:flex;flex-direction:column;gap:0}
+ .caseSpine{padding:12px 12px 0;box-shadow:none;flex:none}
+ .caseMark{display:none}
+ .caseSpine header{padding:0 4px 8px}
+ .caseSpine header div{float:right;display:flex;gap:12px;line-height:22px}
+ #caseTitle{font-size:18px;margin:0}
+ #fileIndex{display:flex;flex:auto;margin:0;background:none}
+ #fileIndex button{min-height:34px;width:auto;flex:none;padding:4px 13px 4px 7px;font-size:12px;gap:6px}
+ #fileIndex,#fileIndex *{touch-action:pan-x}
+ #fileIndex small{display:none}
+ .caseDesk{padding:2px 5px 7px;flex:1}
+ .caseTools{gap:0}
+ .caseTools strong{font-size:10px;letter-spacing:1px}
+ #caseSheet{padding:20px}
+ .nameplate{font-size:30px}
+ .newsLine{font-size:10px;letter-spacing:0}
+ #caseSheet h3,#caseSheet[data-type=news] h3{font-size:24px}
+ [data-type=news] .paperStory{columns:1;font-size:17px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #caseReader[open]{animation:openFile .2s ease-out}
+ @keyframes openFile{from{opacity:.3;transform:translateY(8px) scale(.985)}}
+}

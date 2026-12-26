@@ -1,0 +1,33 @@
+*{box-sizing:border-box}
+body{margin:0;color:#f1f6fa;background:radial-gradient(ellipse at 80% 0,#193848,transparent 60%),#08141e;min-height:100vh;font:16px/1.5 "Segoe UI",sans-serif;color-scheme:dark}
+main{max-width:1060px;margin:auto;padding:5vh 5vw}
+header,section,.settings,.record,.tabs{display:flex;justify-content:space-between;gap:16px;align-items:center}
+header{font-size:12px;letter-spacing:.13em;border-bottom:1px solid #ffffff25;padding-bottom:18px}
+header span,p,#retry{color:#acbecc}
+h1{font-size:clamp(34px,5vw,54px);letter-spacing:-.045em;margin:30px 0}
+section{align-items:start;gap:7%}
+form{width:54%}aside{width:39%}
+.tabs{gap:0;margin-bottom:24px}
+button,input,select,textarea{font:inherit}
+button,select,input[type=checkbox],a{cursor:pointer}
+button{border:0;background:none;color:inherit;padding:0}
+.tabs button{flex:1;padding:12px;color:#acbecc;border-bottom:2px solid #ffffff25}
+.tabs button[aria-pressed=true]{color:#affbea;border-color:#8ce6d3}
+label{display:block;color:#d3e3eb;font-size:14px}
+select,textarea,input[type=number]{padding:11px 12px;width:100%;background:#0c202e;border:1px solid #385262;color:inherit;border-radius:8px;margin:6px 0 18px}
+.settings{justify-content:flex-start;gap:28px;margin-bottom:18px}
+input[type=number]{width:84px;margin:0 0 0 8px}
+input{accent-color:#87e1cc}
+textarea{resize:vertical;display:block;margin-bottom:8px}
+p,#retry{font-size:14px;margin:0 0 16px}
+#generate{background:#99eedc;color:#0a2b31;font-weight:650;width:100%;border-radius:8px;padding:13px}
+button:hover,a:hover{filter:brightness(1.16)}
+button:disabled{opacity:.52;cursor:wait}
+#status{margin-top:12px;color:#c6e2ed}
+h2{margin:8px 0 16px;font-size:22px}
+audio{width:100%;margin:12px 0}
+.record{border-bottom:1px solid #ffffff21;padding:14px 0}
+.record button{text-align:left;font-size:14px}
+a{color:#99eedc;font-size:13px}
+#list{max-height:44vh;overflow:auto}
+@media(max-width:720px){section{display:block}form,aside{width:100%}aside{margin-top:35px}header{letter-spacing:.06em}.settings{flex-wrap:wrap}}

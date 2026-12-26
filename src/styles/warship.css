@@ -1,0 +1,16 @@
+#vanta:not([hidden]){
+ position:fixed;z-index:5;left:50%;top:max(58px,10vh);transform:translateX(-50%);display:flex;align-items:center;
+ gap:8px;padding:6px 10px;width:max-content;border-radius:3px;border-left:2px solid currentColor;
+ background:linear-gradient(98deg,#061019de,#09131cb8);color:#ffc17c;
+ font:500 12px/1.25 Bahnschrift,Arial,sans-serif;text-shadow:0 1px 3px #000;pointer-events:none
+}
+#vanta strong{font-size:10px;letter-spacing:.09em;text-transform:uppercase}
+#vanta span{padding-left:8px;border-left:1px solid #ffffff42;color:#e2e5e5;font-size:11px}
+#vanta b{color:#fff;font-size:12px;font-variant-numeric:tabular-nums}
+#vanta svg{width:13px;height:13px;fill:currentColor}
+#vanta.locked{color:#ff8666;top:auto;bottom:5vh}
+#vanta.locked :is(svg,b){display:none}
+#vanta.locked span{font-size:12px}
+body.vantaStrike #vantaCall{bottom:max(11vh,64px)}
+body.clean :is(#vanta,#vantaCall),body.vantaStrike>:not(canvas,dialog,#vanta,#vantaCall){visibility:hidden!important}
+body.vantaStrike canvas{pointer-events:none}

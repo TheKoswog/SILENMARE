@@ -1,0 +1,32 @@
+{
+  "name": "silenmare",
+  "version": "1.0.0",
+  "description": "SILENMARE · Maritime survival game",
+  "main": "src/main.js",
+  "scripts": {
+    "build:web": "node tools/build-web.cjs",
+    "test:web": "node tests/web-release-test.cjs",
+    "studio": "node studio/server.cjs --open",
+    "studio:test": "node studio/test.cjs",
+    "test:deck": "node tests/deck-test.cjs && node tests/deck-haul-test.cjs",
+    "test:bridge": "node tests/bridge-panel-test.cjs && node tests/bridge-panel-test.cjs --rest && node tests/bridge-panel-test.cjs --vhf && node tests/bridge-radar-test.cjs && node tests/bridge-audio-test.cjs && node tests/bridge-horizon-test.cjs && node tests/bridge-test.cjs",
+    "test:sea": "node tests/atlantic-test.cjs && node tests/wake-test.cjs && node tests/wake-stability-test.cjs && node tests/cargo-variants-test.cjs",
+    "test": "node tests/test.cjs",
+    "build": "esbuild src/main.js --bundle --minify --loader:.hdr=binary --loader:.ogg=binary --outfile=dist/game.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@elevenlabs/elevenlabs-js": "^2.83.0",
+    "esbuild": "^0.28.2",
+    "fft.js": "^4.0.4",
+    "playwright": "^1.66.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "flag-icons": "^7.9.0",
+    "javascript-obfuscator": "4.1.1"
+  }
+}

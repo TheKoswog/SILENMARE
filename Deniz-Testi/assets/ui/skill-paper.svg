@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 660 610" width="990" height="915" preserveAspectRatio="none">
+ <defs>
+  <!-- The short ends tuck under the two rolling pins. -->
+  <path id="sheet" d="M12 2H648
+   Q650 27 647 50L648 71 647 85 648 111 643 115 648 114
+   Q646 134 649 165L647 185 648 194 646 200 648 218
+   L648 229 641 235 647 233 648 244Q645 276 648 311
+   L647 330 649 351 647 375 648 391 646 397 647 422 649 446
+   L646 455 647 463 638 469 646 467 648 484Q646 513 649 540L647 562 648 608H12
+   L11 578 13 562 11 548 13 524 12 510 17 506 12 507
+   Q14 468 11 437L13 426 12 417 21 411 13 413 11 386
+   Q14 355 12 327L13 312 11 282 13 271 12 259 18 256 12 256
+   Q14 226 11 212L13 193 12 173 14 167 12 151 13 136 21 129 12 132
+   L11 119 13 103 12 78 14 60 12 45Z"/>
+  <g id="corner" stroke-linecap="round">
+   <path d="M26 71V35H49M24 59V31H57M26 49Q28 38 37 35"/>
+   <path d="M21 43Q24 37 31 41Q35 43 33 47T28 47Q27 44 33 42Q38 40 38 32"/>
+   <path fill="currentColor" d="M24 26L26 31 24 35 22 31ZM57 31l4-2 4 2-4 2ZM26 58l1.5 4-1.5 4-1.5-4Z"/>
+  </g>
+  <g id="border" stroke="currentColor" stroke-width=".55" fill="none">
+   <use xlink:href="#corner"/><use xlink:href="#corner" transform="translate(0 610) scale(1 -1)"/>
+   <path d="M24 59V284M24 326V551M26 71V274M26 336V539" stroke-width=".45"/>
+   <path stroke-dasharray=".9 6" d="M25 76V265M25 345V534" opacity=".65"/>
+   <g transform="translate(25 305)">
+    <ellipse rx="5.4" ry="8"/><ellipse rx="4.5" ry="6.7"/>
+    <path d="M0-25 1.5-11 0-8-1.5-11ZM0 25 1.5 11 0 8-1.5 11Z"/>
+    <path d="M0-21V21M-9 0H9M-4-6 4 6M4-6-4 6" stroke-width=".35"/>
+    <path d="M0-12 1.6-2 8 0 1.6 2 0 12-1.6 2-8 0-1.6-2Z"/>
+    <path fill="currentColor" stroke="none" d="M0 0V-12L1.6-2ZM0 0H8L1.6 2ZM0 0V12L-1.6 2ZM0 0H-8L-1.6-2Z"/>
+   </g>
+  </g>
+  <filter id="tear" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+   <feTurbulence type="fractalNoise" baseFrequency=".103" numOctaves="4" seed="12" result="warp"/>
+   <feDisplacementMap in="SourceGraphic" in2="warp" scale="5.5" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="grain" color-interpolation-filters="sRGB">
+   <feTurbulence type="fractalNoise" baseFrequency=".52 .38" numOctaves="3" seed="28"/>
+   <feColorMatrix type="saturate" values="0"/>
+  </filter>
+  <filter id="mottle" color-interpolation-filters="sRGB">
+   <feTurbulence type="fractalNoise" baseFrequency=".016 .012" numOctaves="5" seed="17"/>
+   <feColorMatrix type="matrix" values="0 0 0 0 .46  0 0 0 0 .21  0 0 0 0 .06  2.4 0 0 0 -1.17"/>
+  </filter>
+  <radialGradient id="skin" cx="46%" cy="42%" r="71%">
+   <stop stop-color="#fff6df"/><stop offset=".65" stop-color="#f3e4c8"/><stop offset=".9" stop-color="#dfc39a"/><stop offset="1" stop-color="#c59c69"/>
+  </radialGradient>
+  <linearGradient id="wash" x2="1" y2=".3">
+   <stop stop-color="#fff2d8" stop-opacity=".23"/><stop offset=".54" stop-color="#fff7e9" stop-opacity=".38"/>
+   <stop offset="1" stop-color="#f9e2bb" stop-opacity=".16"/>
+  </linearGradient>
+  <linearGradient id="age" x2="0" y2="1">
+   <stop stop-color="#875121" stop-opacity=".53"/><stop offset=".065" stop-color="#b48550" stop-opacity=".14"/>
+   <stop offset=".18" stop-color="#f6e7c9" stop-opacity="0"/><stop offset=".87" stop-color="#e9d5af" stop-opacity="0"/>
+   <stop offset="1" stop-color="#87471c" stop-opacity=".53"/>
+  </linearGradient>
+  <clipPath id="trim"><use xlink:href="#sheet"/></clipPath>
+ </defs>
+ <g filter="url(#tear)">
+  <use xlink:href="#sheet" fill="url(#skin)" stroke="#6f3e1b" stroke-width="2"/>
+  <g clip-path="url(#trim)">
+   <rect width="660" height="610" fill="url(#age)"/>
+   <rect width="660" height="610" filter="url(#mottle)" opacity=".25"/>
+   <rect width="660" height="610" filter="url(#grain)" opacity=".26" style="mix-blend-mode:multiply"/>
+   <rect width="660" height="610" fill="url(#wash)"/>
+   <use xlink:href="#sheet" fill="none" stroke="#a35f26" opacity=".09" stroke-width="18"/>
+   <use xlink:href="#sheet" fill="none" stroke="#87481a" opacity=".14" stroke-width="9"/>
+   <use xlink:href="#sheet" fill="none" stroke="#6d3514" opacity=".39" stroke-width="3"/>
+   <use xlink:href="#sheet" fill="none" stroke="#ffe1a2" opacity=".85" stroke-width="1.4"/>
+  </g>
+ </g>
+ <g color="#80451e" opacity=".69">
+  <use xlink:href="#border"/><use xlink:href="#border" transform="translate(660 0) scale(-1 1)"/>
+ </g>
+</svg>

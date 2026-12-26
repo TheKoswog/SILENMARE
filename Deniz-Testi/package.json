@@ -1,0 +1,23 @@
+{
+  "name": "silenmare-atlantic",
+  "version": "1.0.0",
+  "description": "SILENMARE · Ocean trial",
+  "main": "src/main.js",
+  "scripts": {
+    "test:deck": "node tests/deck-test.cjs && node tests/haul-test.cjs",
+    "test:sea": "node tests/atlantic-test.cjs && node tests/wake-test.cjs && node tests/cargo-variants-test.cjs",
+    "test": "node tests/test.cjs",
+    "build": "esbuild src/main.js --bundle --minify --loader:.hdr=binary --loader:.ogg=binary --outfile=dist/game.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@elevenlabs/elevenlabs-js": "^2.83.0",
+    "esbuild": "^0.28.2",
+    "fft.js": "^4.0.4",
+    "playwright": "^1.66.0",
+    "three": "^0.187.0"
+  }
+}

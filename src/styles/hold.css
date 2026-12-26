@@ -1,0 +1,126 @@
+/* A page tucked into the right edge. The cut follows the inventory height,
+   while the right seam always meets the window. */
+#cargoList{
+ --rust:#873919;--ink:#36261a;--line:#75502966;
+ --head:calc(max(16px,3vh) + 36px + 10px + 48px);
+ position:relative;width:min(250px,94vw);margin-top:10px;
+ font:12px/1.35 "Segoe UI",Arial;color:var(--ink);
+ filter:drop-shadow(-2px 4px 5px #0006)
+}
+#cargo:has(#autoBadge:not([hidden])) #cargoList{--auto-height:24px}
+#holdPaper{
+ position:relative;isolation:isolate;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+ max-height:calc(96dvh - var(--head) - var(--auto-height,0px));scrollbar-width:thin;scrollbar-color:#78401d99 transparent;
+ clip-path:var(--cut);padding:14px 12px 13px 17px;
+ background:
+  linear-gradient(177deg,transparent 61%,#77441913 64%,#fff7d749 64.6%,transparent 66%),
+  radial-gradient(ellipse at -8% 99%,#85421052,transparent 44%),
+  linear-gradient(91deg,#67381746,transparent 7%,#ffefd12b 78%,#6d3e2417),
+  url("../../assets/ui/skill-paper.webp") center/125% 127% no-repeat,#e7d7b3;
+ box-shadow:inset 0 0 22px #88522250
+}
+#holdPaper:before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.11;
+ background:var(--hud-grain);mix-blend-mode:multiply
+}
+@media(prefers-reduced-motion:no-preference){
+ #cargoList:not([hidden]){animation:revealManifest .36s cubic-bezier(.21,.72,.19,1)}
+ @keyframes revealManifest{from{opacity:.3;clip-path:inset(0 0 0 100%)}to{opacity:1;clip-path:inset(0)}}
+}
+#cargoList button{color:inherit;border-radius:0}
+#cargoList button:focus-visible{outline:1px solid var(--rust);outline-offset:1px}
+.holdTabs{display:grid;grid-template-columns:.95fr 1.45fr 21px;align-items:center;gap:4px}
+.holdTabs button{
+ position:relative;display:flex;align-items:center;justify-content:center;width:100%;padding:0;
+ gap:4px;height:27px;font:600 13px Georgia,serif;white-space:nowrap
+}
+#cargoList .holdTabs button:is([aria-pressed=true],:hover,:focus-visible){color:var(--rust)}
+.holdTabs button[aria-pressed=true]:before{
+ content:"";position:absolute;inset:auto 0 0;height:1px;
+ background:linear-gradient(90deg,transparent,var(--rust),transparent)
+}
+.holdTabs button[aria-pressed=true]:after{
+ content:"";position:absolute;bottom:0;left:50%;width:5px;height:5px;background:currentColor;transform:translate(-50%,40%) rotate(45deg)
+}
+.holdTabs svg{width:15px;height:15px;flex:none;stroke-width:1.6}
+.holdTabs small{font:600 11px/16px Bahnschrift,Arial;min-width:15px;border:1px solid var(--line);border-radius:3px}
+.holdTabs small:empty{display:none}
+#closeHold{font:19px Georgia,serif}
+.holdCapacity{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:8px 0 10px;font-size:11px;font-weight:600;color:#57412a}
+#holdCount{margin-left:auto;color:var(--rust);font:600 12px Bahnschrift,Arial}
+#holdMeter{width:100%;height:3px;border:0;appearance:none;color:#996338;background:#8a603c38}
+#holdMeter::-webkit-progress-bar{background:transparent}
+#holdMeter::-webkit-progress-value{background:currentColor}
+#holdMeter::-moz-progress-bar{background:currentColor}
+#cargoList.full :is(#holdCount,#holdMeter){color:#9b2919}
+#cargoItems{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#cargoItems>*{
+ display:grid;place-items:center;position:relative;width:100%;height:auto;aspect-ratio:1.1;padding:0;
+ border:1px solid #7e512337;background:#ad70340a
+}
+#cargoItems>i:after{content:'';width:4px;height:4px;border:1px solid #88563547;transform:rotate(45deg)}
+#cargoItems .goodsName{
+ background:radial-gradient(ellipse at 45% 27%,#fff3c770,#96643525);
+ border-color:#825b345f;box-shadow:inset 0 0 0 1px #fff6d75e
+}
+#cargoItems .goodsName:hover,#cargoItems .goodsName:focus-visible{border-color:#84441f;background:#fff6d58a}
+#cargoItems .goodsName.picked{border-color:#993718;background:#b85d2d57}
+#cargoItems .goodsName.current{outline:1px solid var(--rust);outline-offset:1px}
+#cargoItems .goodsName i,#blockItems i{
+ width:67%;aspect-ratio:1;background:url('../../assets/ui/cargo-manifest.svg') 0 0/400% 300% no-repeat;
+ filter:drop-shadow(0 2px 1px #361d0b52)
+}
+#cargoItems .goodsName i{transform:translate(-3px,-2px)}
+#cargoItems .goodsName span{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+#cargoItems b,#cargoItems em{position:absolute;padding:1px 4px;font:600 11px/1.15 Bahnschrift,Arial}
+#cargoItems b{bottom:0;right:0;background:linear-gradient(130deg,transparent 25%,#efdcba 29%);padding:2px 3px 1px 7px;color:#372316;text-shadow:0 1px #ffeecd}
+#cargoItems em{top:0;left:0;background:var(--rust);color:#fff2d3}
+#cargoItems em:empty{display:none}
+#cargoDetail{display:flex;align-items:center;gap:4px;margin-top:7px;min-height:23px}
+#cargoFocus{font-weight:600}
+#cargoDetail:has(#cargoQuantity[hidden]) #cargoFocus{
+ text-align:center;flex:1;font:italic 12px Georgia,serif;color:#624528
+}
+#cargoItems[hidden]+#cargoDetail{display:none}
+#cargoQuantity{display:flex;align-items:center;gap:2px;margin-left:auto}
+#cargoQuantity button{padding:0;width:23px;height:23px;font:16px Arial;border:1px solid var(--line)}
+#cargoQuantity .amount{min-width:20px;text-align:center;color:var(--rust);font:600 13px Bahnschrift,Arial}
+#cargoQuantity button:disabled{opacity:.32}
+#cargoQuantity .all{width:34px;margin-left:2px;font-size:11px;font-weight:600}
+#cargoQuantity .all[aria-pressed=true],#cargoQuantity button:hover,#discardCancel:hover{background:#a766282e}
+#discard{display:flex;align-items:center;justify-content:space-between;padding-top:6px;margin-top:6px;border-top:1px solid var(--line)}
+#discard button{display:flex;align-items:center;justify-content:center;gap:5px;padding:0 3px;width:auto;height:27px;font:600 11px "Segoe UI",Arial}
+#discard svg{width:15px;height:15px}
+#discardCancel{font-size:11px}
+#discard #throwCargo{
+ background:linear-gradient(#aa502a,#763015);color:#fff1d9;padding:0 7px;
+ box-shadow:inset 0 0 0 2px #723018,inset 0 0 0 3px #ecc18b70
+}
+#discard #throwCargo:hover{filter:brightness(1.16)}
+#discard #throwCargo:disabled{opacity:.45;cursor:default}
+#discardTotal{font:600 14px Bahnschrift,Arial;border-left:1px solid #fff0c961;padding-left:7px}
+#blockList p{margin:11px 0;color:#57402c;font-size:11px;line-height:1.45;text-wrap:pretty}
+#blockItems{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#blockItems button{
+ display:flex;align-items:center;gap:4px;width:100%;min-height:30px;height:auto;padding:3px 4px;
+ text-align:left;font:600 11px/1.2 "Segoe UI",Arial;border:1px solid #83542e55;background:#81440c0d
+}
+#blockItems i{width:18px;flex:none}
+#blockItems button:after{content:"";margin-left:auto;border:1px solid #875d3699;width:9px;height:9px;border-radius:50%;flex:none}
+#blockItems button[aria-pressed=true]{color:#842911;background:#c6582929;border-color:#99401694}
+#blockItems button[aria-pressed=true]:after{border-color:currentColor;background:linear-gradient(45deg,transparent 43%,currentColor 44% 56%,transparent 57%)}
+#blockItems button:hover,#blockItems button:focus-visible{border-color:var(--rust)}
+#blockList #allowAll{width:auto;margin:9px 0 0 auto;padding:0 4px;color:var(--rust);font-size:12px;font-weight:600;height:24px}
+#blockList #allowAll:hover{text-decoration:underline}
+@media(max-height:540px){
+ #cargoList{width:min(236px,94vw)}
+ #holdPaper{padding:12px 9px 12px 14px}
+ .holdCapacity{margin:7px 0}
+ #cargoItems{gap:3px}
+ #cargoDetail,#discard{margin-top:5px}
+ #cargoQuantity button{width:21px}
+ #cargoQuantity .all{width:32px}
+ #discard button{font-size:11px}
+ #discard #throwCargo{padding:0 7px}
+}
+@media(pointer:coarse){#cargoQuantity button{height:32px;width:31px}}

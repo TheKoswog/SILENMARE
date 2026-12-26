@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SILENMARE · Before &amp; After</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#e3eef4;background:#0a1015;font:15px/1.4 system-ui,sans-serif}
+main{width:min(96vw,1600px,calc((100vh - 160px) * 16 / 9));min-width:min(96vw,660px);margin:3vh auto}
+header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header,footer{padding:14px 0}
+strong{font-size:18px;letter-spacing:.11em}
+main.wide figure{aspect-ratio:2}
+main.wide{width:min(96vw,1680px,calc((100vh - 165px) * 2))}
+main.intro{margin:clamp(8px,1.85vh,18px) auto 0}
+html:lang(en) main{width:min(96vw,1600px,calc((100vh - 238px) * 16 / 9))}
+html:lang(en) nav{display:grid;width:100%;grid-template-columns:repeat(7,1fr)}
+html:lang(en) nav button{font-size:14px;padding:6px 2px}
+html:lang(en) nav button:last-child{grid-column:span 2}
+#cue{padding:4px 0;border:none;background:none;font-size:14px;font-variant-numeric:tabular-nums}
+#cue:hover{color:white;text-decoration:underline}
+nav{gap:6px}
+button,a{color:inherit;text-decoration:none;font:inherit;cursor:pointer;border:1px solid #334653;padding:7px 13px;border-radius:5px;background:#131f28}
+button[aria-pressed=true],a:hover,button:hover{background:#f3ca91;color:#171612;border-color:transparent}
+figure{--split:42%;position:relative;isolation:isolate;margin:0;aspect-ratio:16/9;overflow:hidden;border-radius:5px}
+img,input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#old{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+figure::before,figure::after{position:absolute;top:12px;background:#08111bd9;padding:4px 10px;letter-spacing:.12em;font-size:12px;border-radius:3px;z-index:1}
+figure::before{content:"ÖNCE";left:12px}
+figure::after{content:"SONRA";right:12px}
+html:lang(en) figure{container-type:inline-size;--strip:clamp(162px,21.25%,340px)}
+html:lang(en) figure::before,html:lang(en) figure::after{
+ display:grid;place-items:center;position:absolute;inset:86.2% auto auto 50%;
+ width:calc(var(--strip) / 2);aspect-ratio:272/90;padding:0;border-radius:0;
+ background-color:transparent;background-repeat:no-repeat;background-size:200% 100%;pointer-events:none;
+ font:clamp(13px,1.68cqw,27px) Georgia,serif;letter-spacing:0;transform:translateY(-50%);
+}
+html:lang(en) figure::before{
+ content:"Before";transform:translate(-100%,-50%);color:#fffaf0;
+ background-image:url("../media/screenshots/Development/intro-parchment-before.png");background-position:left;
+}
+html:lang(en) figure::after{
+ content:"After";color:#2e1a10;
+ background-image:url("../media/screenshots/Development/intro-parchment-after.png");background-position:right;
+}
+html:lang(en) figure[data-only=before]::after,html:lang(en) figure[data-only=after]::before{display:none}
+html:lang(en) figure[data-only=before]::before,html:lang(en) figure[data-only=after]::after{
+ width:var(--strip);aspect-ratio:544/90;background-size:100% 100%;transform:translate(-50%,-50%)
+}
+span{position:absolute;inset:0 auto 0 var(--split);width:2px;background:#fff9;display:grid;place-content:center}
+html:lang(en) span{width:1px;background:white}
+span::before{content:"↔";background:#11222dec;border:1px solid #fff9;border-radius:50%;width:42px;text-align:center;font-size:23px;line-height:42px}
+input{opacity:0;cursor:ew-resize;touch-action:pan-y;z-index:2}
+figure:focus-within{outline:2px solid #f3ca91}
+footer{color:#adbfcc;font-size:14px}
+#movie{color:#0e1820;background:#f2ca90;border-color:#f2ca90;font-weight:bold}
+#movie:hover{background:#ffe3bb}
+footer div{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:640px){main{margin-top:8px}button,a{padding:6px 9px}}
+@media(max-width:680px){
+ html:lang(en) nav{grid-template-columns:repeat(3,1fr)}
+ html:lang(en) nav button:last-child{grid-column:1/-1}
+ html:lang(en) strong{font-size:15px}
+ #cue{padding:0}
+ .intro nav{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
+ .intro button{padding:8px 2px}
+ .intro footer div{width:100%;justify-content:space-between}
+ .intro footer a{padding:8px 7px;font-size:13px}
+}
+@media(max-width:360px){
+ html:lang(en) nav button{font-size:12px}
+ .intro nav{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+<main>
+ <header>
+  <strong></strong>
+  <a id="cue" hidden></a>
+  <nav aria-label="Karşılaştırma sahneleri"></nav>
+ </header>
+ <figure>
+  <img id="latest" alt="Yeni görünüm">
+  <img id="old" alt="Önceki görünüm">
+  <span aria-hidden="true"></span>
+  <input type="range" min="0" max="100" value="42" aria-label="Önceki görüntünün payı">
+ </figure>
+ <footer><div id="hint"></div><div><a id="language"></a><a id="archive"></a><a id="movie"></a></div></footer>
+</main>
+<script>
+const videos={
+ "before-after-en-v3": "../media/videos/Öncesi ve Sonrası/silenmare-before-after-en-v3.mp4",
+ "degisim": "../media/videos/Öncesi ve Sonrası/silenmare-degisim.mp4",
+ "acik-deniz": "../media/videos/Deniz ve Dalgalar/silenmare-acik-deniz.mp4",
+ "dalga-tepeleri": "../media/videos/Deniz ve Dalgalar/silenmare-dalga-tepeleri.mp4",
+ "solugan": "../media/videos/Deniz ve Dalgalar/silenmare-solugan.mp4",
+ "deniz-yuzeyi": "../media/videos/Deniz ve Dalgalar/silenmare-deniz-yuzeyi.mp4",
+ "bulutlar": "../media/videos/Gece ve Hava Durumu/silenmare-bulutlar.mp4",
+ "ruzgar-denizi": "../media/videos/Deniz ve Dalgalar/silenmare-ruzgar-denizi.mp4"
+}
+const sets={
+ '#english':{title:'BEFORE & AFTER',prefix:'english',video:'before-after-en-v3',seconds:57,
+  scenes:[['hull','Ship design',54],['bridge','Night lighting',161],['deck','Deck lights',269],
+   ['winch','Salvage',376],['tree','Upgrades',484],['sky','Clouds',591],['sound','Ship sounds',699],
+   ['waves','Waves',806],['squall','Storm seas',913],['wind','Wind',1021],['rain','Rain',1128],
+   ['bolt','Lightning',1236],['lights','Reflections',1397]]},
+ '#degisim':{title:'ÖNCE VE SONRA',prefix:'degisim',video:'degisim',seconds:34,
+  scenes:[['gemi','Gemi'],['gece','Gece ışıkları'],['yuk','Yük kurtarma'],['skill','Geliştirmeler'],['hava','Gökyüzü'],['deniz','Fırtına']]},
+ '#arsiv':{title:'AÇIK DENİZ',prefix:'dalga',video:'acik-deniz',seconds:16,
+  scenes:[['ay','Ay ışığı'],['yagmur','Sağanak'],['gunduz','Gündüz']]},
+ '#tepeler':{title:'DALGA TEPELERİ',prefix:'kirilma',video:'dalga-tepeleri',seconds:12,
+  scenes:[['gece','Gece'],['gunduz','Gündüz'],['aksam','Fırtına']]},
+ '#solugan':{title:'DALGA HAREKETİ',prefix:'solugan',video:'solugan',seconds:16,
+  scenes:[['bas','Pruva'],['kic','Kıç'],['dalga','Borda'],['yakinda','Gece']]},
+ '#yuzey':{title:'DENİZ YÜZEYİ',prefix:'yuzey',video:'deniz-yuzeyi',seconds:16,
+  scenes:[['kic','Kıç'],['bas','Pruva'],['dalga','Borda'],['yakinda','Gece']]},
+ '#bulut':{title:'BULUTLAR VE GÜNEŞ',prefix:'bulut',video:'bulutlar',seconds:16,
+  scenes:[['gunes','Güneşe doğru'],['su','Suya yakından'],['kic','Ufuk'],['aksam','Gün batımı']]},
+ '#ruzgar':{title:'RÜZGÂR DALGALARI',prefix:'ruzgar',video:'ruzgar-denizi',seconds:20,
+  scenes:[['borda','Borda'],['kic','Kıç'],['gunes','Güneş'],['aksam','Gün batımı'],['gece','Gece']]}
+}
+const nav=document.querySelector('nav'),slider=document.querySelector('input')
+function show(button){
+ for(const item of nav.children)item.setAttribute('aria-pressed',String(item===button))
+ const file='../media/screenshots/Development/'+button.dataset.shot
+ const latest=document.querySelector('#latest'),old=document.querySelector('#old')
+ latest.src=file+'.jpg'
+ old.src=file+'-once.jpg'
+ const en=document.documentElement.lang==='en'
+ latest.alt=button.textContent+(en?' · After':' · Sonra')
+ old.alt=button.textContent+(en?' · Before':' · Önce')
+ const cue=document.querySelector('#cue')
+ cue.hidden=!en
+ if(en){
+  const start=Number(button.dataset.frame)/30
+  cue.href=document.querySelector('#movie').href+'#t='+start.toFixed(3)
+  cue.textContent='▶  Play scene · 0:'+String(Math.floor(start)).padStart(2,'0')
+ }
+}
+function gallery(){
+ const set=sets[location.hash]||sets['#english']
+ const en=set===sets['#english'],intro=en||set===sets['#degisim']
+ document.documentElement.lang=en?'en':'tr'
+ document.title='SILENMARE · '+set.title
+ nav.setAttribute('aria-label',en?'Comparison scenes':'Karşılaştırma sahneleri')
+ slider.setAttribute('aria-label',en?'Share of the original image':'Önceki görüntünün payı')
+ document.querySelector('#hint').textContent=en?'Drag the divider or use the arrow keys.':'Çizgiyi sürükle veya yön tuşlarını kullan.'
+ const main=document.querySelector('main')
+ main.classList.toggle('wide',intro&&!en)
+ main.classList.toggle('intro',intro)
+ const language=document.querySelector('#language')
+ language.href=en?'#degisim':'#english'
+ language.lang=en?'tr':'en'
+ language.textContent=en?'Türkçe':'English'
+ const archive=document.querySelector('#archive')
+ archive.href=intro?'#ruzgar':'#degisim'
+ archive.textContent=en?'Wave archive':intro?'Rüzgâr dalgaları':'Tüm değişimler'
+ document.querySelector('strong').textContent='SILENMARE · '+set.title
+ const link=document.querySelector('#movie')
+ link.href=videos[set.video]
+ link.textContent=(en?'▶  Watch intro':intro?'▶  İntroyu izle':'▶  Oyun içi video')+' · '+set.seconds+(en?' s':' sn')
+ nav.replaceChildren()
+ for(const [file,label,frame] of set.scenes){
+  const button=document.createElement('button')
+  button.dataset.shot=set.prefix+'-'+file
+  if(en)button.dataset.frame=frame
+  button.textContent=label
+  button.onclick=()=>show(button)
+  nav.append(button)
+ }
+ show(nav.firstElementChild)
+}
+slider.oninput=()=>{
+ const figure=slider.parentElement
+ figure.style.setProperty('--split',slider.value+'%')
+ figure.dataset.only=slider.valueAsNumber===0?'after':slider.valueAsNumber===100?'before':''
+}
+window.onhashchange=gallery
+gallery()
+if(document.documentElement.lang==='en'){
+ slider.value='55'
+ slider.oninput()
+}
+</script>
+</html>

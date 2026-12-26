@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 300 208">
+ <defs>
+  <linearGradient id="brass" x2="0" y2="1">
+   <stop stop-color="#a87846"/><stop offset=".36" stop-color="#f2d8a0"/><stop offset=".72" stop-color="#d6ab6e"/><stop offset="1" stop-color="#896138"/>
+  </linearGradient>
+  <g id="jaw" fill="url(#brass)">
+   <!-- Horn, brow and hooked mandible -->
+   <path d="M128 45C99 45 85 33 99 5 68 30 81 55 105 65L92 49Q103 58 128 52L141 62Q140 51 128 45Z"/>
+   <path d="M119 65C82 67 75 38 46 37Q66 45 71 67L54 59C80 76 67 88 99 86L111 96Q109 83 130 77L147 81 135 64 116 54 125 67Z"/>
+   <path d="M90 67L112 73Q94 85 90 67Z" fill="#0b1014"/>
+   <path d="M95 71L106 74Q96 79 95 71Z" fill="#fd6650"/>
+   <path d="M91 88Q72 95 68 127C59 144 41 146 26 134Q40 157 62 146C35 174 14 136 30 108Q11 122 16 145C28 189 76 159 80 138Q72 145 66 146C85 132 68 115 91 88Z"/>
+   <path d="M99 88C69 119 119 164 55 181Q77 182 89 169 87 183 75 190C117 178 97 152 117 144L97 145 106 129 92 133 100 118 89 121 95 105 89 109Z"/>
+   <path d="M150 84Q121 77 105 94L101 112 113 98 116 103 124 92 130 98 137 89 141 93Z"/>
+   <path d="M135 44L150 28 150 70Z"/>
+   <path d="M108 151Q124 159 150 155V161Q127 166 108 151M103 164Q120 171 150 166V169Q118 177 103 164M110 175Q132 180 150 175V195L142 183Q119 183 110 175Z"/>
+   <g stroke="#cdac72" fill="none" stroke-width="1.25">
+    <path d="M70 55Q41 84 55 130M76 44Q44 63 43 104M109 37Q118 31 129 31M57 95L52 93M58 85L54 83M62 75L59 72M41 101L35 99M43 90L38 88M46 79L42 76M51 69L47 66"/>
+    <path d="M47 157Q23 157 23 130M73 87Q53 102 61 126M85 160Q77 170 63 173M109 88Q124 75 144 80"/>
+   </g>
+  </g>
+ </defs>
+ <use xlink:href="#jaw"/><use xlink:href="#jaw" transform="translate(300) scale(-1 1)"/>
+ <path d="M150 11l4 8-4 5-4-5Z" fill="#e2c38a"/>
+ <g transform="rotate(-18 150 130)" fill="#fae2b1" stroke="#fae2b1" stroke-linejoin="round">
+  <path d="M118 129H160L182 124 172 138H127Z"/>
+  <path d="M135 129V116H156V129M138 116V111H151V116" stroke-width="2" fill="none"/>
+  <path d="M132 115H158M144 111V94M138 101H150M144 98L156 115M162 128V116L173 125M123 128V123H131V128" fill="none" stroke-width="1.7"/>
+  <path d="M138 119H142V122H138ZM144 119H148V122H144ZM150 119H154V122H150Z" stroke="none"/>
+ </g>
+ <path d="M109 145Q118 140 128 145T148 145T168 145T188 145M124 151Q131 147 141 151T161 151T181 151" fill="none" stroke="#f3d69a" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
