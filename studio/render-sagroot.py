@@ -10,7 +10,7 @@ rate = 44100
 t = np.arange(round(rate * 5.55)) / rate
 
 def read(take):
-    source = root / f'studio/sesler/sagroot-{take}.mp3'
+    source = root / f'studio/recordings/sagroot-{take}.mp3'
     raw = subprocess.check_output([ff, '-loglevel', 'error', '-i', str(source),
         '-af', 'highpass=f=40,lowpass=f=15000', '-ar', str(rate), '-ac', '1', '-f', 'f32le', '-'])
     x = np.frombuffer(raw, dtype='<f4')

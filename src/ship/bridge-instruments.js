@@ -63,7 +63,7 @@ export function instrumentation(parts,drive,weather,hit,room){
  const tag=screen(Telegraph,0,.0079,.059,.064,.016,320,80,false,true)
  tag.plane.rotation.x=-Math.PI/2
  tag.print('OSWO   /   EC  1',160,44,29,'#c3cdc8')
- Wheel.name='Dümen simidi'
+ Wheel.name='Steering wheel'
  const unit=.498/1392
  const scope=screen(Panel,-.015-427*unit,0,.0105,538*unit,.197,538,552)
  const display=screen(Panel,-.015+269*unit,0,.0105,854*unit,.197,854,552)

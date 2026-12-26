@@ -21,7 +21,7 @@ window.showScene=(time,close)=>{
  window.closeView=close
  for(let i=0;i<time*20;i++){t+=.05;spectrum.update(t);discovery.update(.05,false,false)}
  frame(last+33)
- const found=scene.children.filter(c=>c.name==='Denizde bulunan kişi')
+ const found=scene.children.filter(c=>c.name==='Castaway')
  return {bodies:found.length,opacity:U.bloodDrift.value.map(v=>v.w),line:$('foundCrew').innerText}
 }
 `},bundle:true,write:false,loader:{'.hdr':'binary','.ogg':'binary'}}).outputFiles[0].text

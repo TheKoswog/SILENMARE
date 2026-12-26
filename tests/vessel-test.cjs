@@ -7,11 +7,11 @@ const p=await b.newPage({viewport:{width:1536,height:832}})
 await p.addInitScript(()=>{let seed=78293;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)})
 let errors=[]
 p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});p.on('console',m=>{if(m.type()==='error')console.log(m.text()),errors.push(m.text())})
-const body=require('esbuild').buildSync({stdin:{contents:require('fs').readFileSync('src/main.js','utf8').replaceAll('requestAnimationFrame(frame)','')+`
+const body=require('esbuild').buildSync({stdin:{contents:require('fs').readFileSync('src/main.js','utf8').replaceAll('requestAnimationFrame(frame)','{ if(firstView) requestAnimationFrame(frame) }')+`
 window.checkVessel=async()=>{
  await Promise.all([vessel.ready,cargoReady,stowage.ready])
  const model=boat.getObjectByName('OSWO Mariner · 34 m')
- const screw=model.getObjectByName('Pervane'),rudder=model.getObjectByName('Dümen'),radar=model.getObjectByName('Radar')
+ const screw=model.getObjectByName('Propeller'),rudder=model.getObjectByName('Rudder'),radar=model.getObjectByName('Radar')
  const {turret,jib,block}=vessel.crane
  const size=new T.Box3().setFromObject(model,true).getSize(new T.Vector3())
  const populated=[screw,rudder,radar,turret,jib,block].every(p=>p.children.some(n=>n.isMesh))
@@ -35,6 +35,7 @@ window.checkVessel=async()=>{
  screw.rotation.z=rudder.rotation.y=radar.rotation.y=0
  return {populated,offset,responds,size:size.toArray()}
 }
+window.setCaptureTime=minute=>advanceTime(0,t,x,-d,(minute-gameMinute()+1440)%1440)
 window.advance=(steps,radiusNew,a,b)=>{
  auto=false;az=angle=a;el=tilt=b;radius=zoom=radiusNew
  for(let i=0;i<steps;i++){
@@ -47,6 +48,7 @@ window.advance=(steps,radiusNew,a,b)=>{
 `,resolveDir:require('node:path').resolve('src')},write:false,bundle:true,loader:{'.hdr':'binary','.ogg':'binary'}}).outputFiles[0].text
 await p.route('**/game.js',r=>r.fulfill({body,contentType:'text/javascript'}))
 await p.goto(require('url').pathToFileURL(process.cwd()+'/index.html').href)
+await require('./start-voyage.cjs')(p)
 const rig=await p.evaluate(()=>window.checkVessel())
 console.log(rig)
 assert(rig.populated&&rig.responds&&rig.offset<1e-5)
@@ -59,12 +61,12 @@ async function shot(steps,dist,angle,tilt,name){
 }
 await p.keyboard.press('h')
 await shot(100,84,1.16,.29,'sea')
-await p.keyboard.press('h');await p.click('#clock');await p.click('[data-hour="720"]');await p.click('#clock');await p.keyboard.press('h')
+await p.evaluate(()=>window.setCaptureTime(720))
 await p.keyboard.down('w')
 await shot(104,34,-1.11,.27,'side')
 await shot(16,29,-2.42,.225,'bow')
 await shot(15,24,.78,.29,'stern')
-await p.keyboard.press('h');await p.click('#clock');await p.click('[data-hour="0"]');await p.click('#clock');await p.keyboard.press('h')
+await p.evaluate(()=>window.setCaptureTime(0))
 await shot(11,34,1.19,.187,'night')
 assert.deepEqual(errors,[])
 }finally{await b.close()}

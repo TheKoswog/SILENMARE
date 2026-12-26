@@ -22,12 +22,12 @@ export function cargoLine(scene,boat,{jib,block,rotate}){
  }
  const ropes=new T.InstancedMesh(mergeGeometries(parts),
   new T.MeshStandardMaterial({vertexColors:true,metalness:.18,roughness:.66}),4*n)
- ropes.name='Vinç palangası';ropes.frustumCulled=false;scene.add(ropes)
+ ropes.name='Crane tackle';ropes.frustumCulled=false;scene.add(ropes)
  const clamps=new T.InstancedMesh(mergeGeometries([
   new T.TorusGeometry(.078,.023,7,16).translate(0,.048,0),
   new T.CylinderGeometry(.059,.069,.091,8).translate(0,-.037,0)
  ]),new T.MeshStandardMaterial({color:0xda8b29,roughness:.41,metalness:.43}),2)
- clamps.visible=false;clamps.frustumCulled=false;clamps.name='Yük kilitleri';scene.add(clamps)
+ clamps.visible=false;clamps.frustumCulled=false;clamps.name='Cargo locks';scene.add(clamps)
  const p=new V(),q=new V(),delta=new V(),head=new V(),tip=new V(),eye=new V()
  const local=[new V(),new V()],ends=[new V(),new V()],releaseEyes=[new V(),new V()],bounds=new T.Box3()
  const rest=new V(),goal=new V(),offset=new V(),released=new V()
@@ -162,7 +162,7 @@ export function cargoLine(scene,boat,{jib,block,rotate}){
 // A cast stockless anchor. The head pivots on the shank as the rode takes load.
 function stockless(){
  const root=new T.Group(),head=new T.Group()
- root.name='Baş çapa'
+ root.name='Bow anchor'
  root.add(head);head.position.y=-1.02
  const iron=0x52616a,edge=0x93a1a1,dark=0x313d43,rust=0x925635
  const size=256,texels=new Uint8Array(size*size*4)
@@ -236,7 +236,7 @@ export function chain(boat){
  const stud=new T.CylinderGeometry(.014,.014,.115,7).rotateZ(Math.PI/2)
  const links=new T.InstancedMesh(mergeGeometries([oval,stud]),
   new T.MeshStandardMaterial({color:0x788085,roughness:.4,metalness:.62}),140)
- links.name='Çapa zinciri'
+ links.name='Anchor chain'
  links.frustumCulled=false;boat.add(links)
  const link=new T.Object3D(),down=new T.Vector3(0,-1,0)
  const hawse=new T.Vector3(-2.07,1.93,-20.36),stowed=hawse.clone().add(new T.Vector3(-.19,-.036,0))

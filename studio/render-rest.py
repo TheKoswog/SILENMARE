@@ -9,7 +9,7 @@ ff = sys.argv[1] if len(sys.argv) > 1 else 'ffmpeg'
 rate = 44100
 
 def read(name):
-    path = root / 'studio/sesler' / (name + '.mp3')
+    path = root / 'studio/recordings' / (name + '.mp3')
     data = subprocess.check_output([ff, '-v', 'error', '-i', str(path), '-ac', '1',
                                     '-ar', str(rate), '-f', 'f32le', '-'])
     return np.frombuffer(data, dtype='<f4')

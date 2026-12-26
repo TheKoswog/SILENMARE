@@ -30,7 +30,7 @@ def envelope(at, attack, decay):
     return np.exp(-age/decay)*(1-np.exp(-age/attack))
 
 # One voice at a constant rate, matched to the subtitle clock in briefing.js.
-raw = subprocess.check_output([ff,'-loglevel','error','-i',str(root/'studio/sesler'/source),
+raw = subprocess.check_output([ff,'-loglevel','error','-i',str(root/'studio/recordings'/source),
     '-af',f'aresample={rate},asetrate={round(rate*speed)},aresample={rate}',
     '-ac','1','-f','f32le','-'])
 take = np.frombuffer(raw,dtype='<f4')
@@ -54,7 +54,7 @@ dry = voice * (.082/voice.std())
 # Keep the ElevenLabs VHF one-shots outside the voice reverb. The relay
 # clicks and carrier tail then stay in sync even after a pause or a seek.
 def receiver(name, at, level):
-    raw = subprocess.check_output([ff,'-loglevel','error','-i',str(root/f'studio/sesler/oswo-vhf-{name}.mp3'),
+    raw = subprocess.check_output([ff,'-loglevel','error','-i',str(root/f'studio/recordings/oswo-vhf-{name}.mp3'),
         '-ar',str(rate),'-ac','1','-f','f32le','-'])
     clip = np.frombuffer(raw,dtype='<f4')
     signal = np.zeros_like(t)
@@ -116,7 +116,7 @@ if dismissal:
     cut = 'atrim=end=5.05,afade=t=out:st=4.94:d=0.11,'
     for take, target, edit in [('captain-retort','captain-retort',''),
                                ('captain-terror','captain-panic',cut)]:
-        subprocess.run([ff,'-loglevel','error','-y','-i',str(root/f'studio/sesler/{take}.mp3'),
+        subprocess.run([ff,'-loglevel','error','-y','-i',str(root/f'studio/recordings/{take}.mp3'),
                         '-af',edit+eq,'-ac','1','-c:a','libvorbis','-q:a','6',
                         str(root/f'assets/audio/{target}.ogg')],check=True)
 
@@ -126,5 +126,5 @@ if ten:
     eq = ('highpass=f=74,equalizer=f=185:t=q:w=1.2:g=1.9,equalizer=f=6200:t=q:w=1.8:g=-2.2,'
           "volume='if(lt(t,1.15),1.05,2.2)':eval=frame,adelay=90,apad=pad_len=15435,"
           'alimiter=limit=0.92:level=0')
-    subprocess.run([ff,'-loglevel','error','-y','-i',str(root/'studio/sesler/captain-ten.mp3'),'-af',eq,
+    subprocess.run([ff,'-loglevel','error','-y','-i',str(root/'studio/recordings/captain-ten.mp3'),'-af',eq,
                     '-c:a','libvorbis','-q:a','6',str(root/'assets/audio'/'captain-ten.ogg')],check=True)

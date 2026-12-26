@@ -9,7 +9,7 @@ ff = sys.argv[1] if len(sys.argv) > 1 else 'ffmpeg'
 rate = 44100
 
 def read(name):
-    raw = subprocess.check_output([ff, '-loglevel','error','-i',str(root/'studio/sesler'/name),
+    raw = subprocess.check_output([ff, '-loglevel','error','-i',str(root/'studio/recordings'/name),
                                    '-ar',str(rate),'-ac','1','-f','f32le','-'])
     return np.frombuffer(raw, dtype='<f4')
 
@@ -40,10 +40,10 @@ def space(x):
         out[shift:]+=x[:-shift]*.092*np.exp(-k*.07)
     return out
 
-far=read('1797376304183-efekt-86448f10.mp3')
-channel=read('1797376306457-efekt-afbacbd9.mp3')
-close=read('1797376348761-efekt-b82e6de9.mp3')
-static=read('1797369095956-efekt-43ee2691.mp3')
+far=read('1797376304183-effect-86448f10.mp3')
+channel=read('1797376306457-effect-afbacbd9.mp3')
+close=read('1797376348761-effect-b82e6de9.mp3')
+static=read('1797369095956-effect-43ee2691.mp3')
 # Radio opens with a relay click. The hydrophone feed drops out twice.
 t=np.arange(rate*6.25)/rate
 rx=norm(band(take(channel,t,0,1),150,3200))

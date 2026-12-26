@@ -38,7 +38,7 @@ export function rigStays(boat,foreMaterial,aftMaterial){
 // span the moving pin on the jib and a fixed pivot on the slewing table.
 export function deckCrane(boat,scene){
  const turret=new T.Group(),jib=new T.Group(),block=new T.Group()
- turret.name='Vinç tablası';jib.name='Vinç kolu';block.name='Kanca makarası'
+ turret.name='Crane turntable';jib.name='Crane boom';block.name='Hook pulley'
  turret.position.set(0,4.384,-.601);jib.position.set(0,1.015,-.25)
  boat.add(turret);turret.add(jib);scene.add(block)
  const up=new T.Vector3(0,1,0),reach=new T.Vector3()

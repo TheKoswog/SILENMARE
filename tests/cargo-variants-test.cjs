@@ -15,7 +15,7 @@ const src=fs.readFileSync('src/main.js','utf8').replaceAll('requestAnimationFram
  }
  camera.rotateZ(strikeSide`)
 const body=buildSync({stdin:{resolveDir:require('node:path').resolve('src'),contents:src+`
-const loads=scene.getObjectByName('Denize düşen yük')
+const loads=scene.getObjectByName('Floating cargo')
 window.inspectLoads=async practice=>{
  await Promise.all([vessel.ready,cargoReady,stowage.ready])
  frame(last+40)
@@ -37,7 +37,7 @@ window.inspectLoads=async practice=>{
   record(contacts.filter(o=>o.key.startsWith('0,0:')).map(o=>o.object))
   if(found.size!==10)throw Error('Incomplete practice rows '+[...found.keys()])
   boat.updateMatrixWorld(true)
-  const clamp=scene.getObjectByName('Yük kilitleri')
+  const clamp=scene.getObjectByName('Cargo locks')
   for(const [k,o] of found){
    const box=o.geometry.boundingBox
    const d=box.getSize(new T.Vector3())

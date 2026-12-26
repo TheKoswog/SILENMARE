@@ -5,7 +5,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 export function castaway(index,noise){
  const second=index===1,third=index===2
  const root=new T.Group(),joints=[]
- root.name='Denizde bulunan kişi'
+ root.name='Castaway'
  const cloth=new T.MeshStandardMaterial({vertexColors:true,roughness:.66,metalness:.01,side:T.DoubleSide})
  // Keep wet patches and the small woven pattern attached to each moving limb.
  if(noise)cloth.onBeforeCompile=sh=>{

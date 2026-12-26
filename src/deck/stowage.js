@@ -27,7 +27,7 @@ function contactShadow(){
 
 export function deckCargo(scene,boat,spectrum,U,recovery,collisions,hatches){
  const deck=new T.Group()
- deck.name='Güverte yükü';boat.add(deck)
+ deck.name='Deck cargo';boat.add(deck)
  const cargo=holdFittings(deck,hatches,U,recovery,goods,contactShadow())
 
  const flights=[],hits=U.splashOrigin={value:Array.from({length:6},()=>new T.Vector4(0,0,0,0))}
@@ -41,7 +41,7 @@ export function deckCargo(scene,boat,spectrum,U,recovery,collisions,hatches){
   // Unload in small batches. Hold each parcel in the ship frame until it clears the rail.
   for(let i=0;i<Math.min(4,count);i++){
    const mesh=cargo.parcel(type)
-   mesh.visible=false;mesh.name='Denize atılan yük';scene.add(mesh)
+   mesh.visible=false;mesh.name='Jettisoned cargo';scene.add(mesh)
    const z=T.MathUtils.clamp((bin?.position.z??-5.35)+(.5-random())*1.2,-7.2,-3.44)
    const throwSpeed=2.18+13/(mass+4)+random()*.64
    const spin=new V(random()-.5,random()-.5,-side*(.64+.4*random())).normalize()
@@ -64,7 +64,7 @@ export function deckCargo(scene,boat,spectrum,U,recovery,collisions,hatches){
   // A reusable, torn sheet of water joins the spray and the foam ring.
   if(!plume.crown){
    plume.crown=new T.Mesh(cargo.spray(),waterFilm(U))
-   plume.crown.name='Sıçrama';scene.add(plume.crown)
+   plume.crown.name='Splash';scene.add(plume.crown)
   }
   plume.yaw=random()*Math.PI*2
   plume.scale=scale

@@ -112,7 +112,7 @@ outgoingLight=ao*(outgoingLight+diffuseColor.rgb*ambient);
 
 export function holdInterior(deck,scene,U){
  const hold=new T.Group()
- hold.name='Ambar içi'
+ hold.name='Hold interior'
  deck.add(hold);hold.visible=false
  const material=surfaces(U),batches=new Map()
  for(const type of new Set(Object.values(wrapping))){
@@ -163,7 +163,7 @@ export function holdInterior(deck,scene,U){
     gl_FragColor=vec4(.017,.012,.009,.83*(1.-smoothstep(.34,.5,max(p.x,p.y))));
    }`,transparent:true,depthWrite:false
  }),14)
- shadows.name='İstif gölgeleri';shadows.renderOrder=2
+ shadows.name='Stack shadows';shadows.renderOrder=2
  hold.add(shadows)
  const m=new T.Matrix4(),scale=new T.Vector3(),tint=new T.Color()
  function fill(center,items,capacity){

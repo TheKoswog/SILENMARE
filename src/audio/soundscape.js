@@ -20,7 +20,7 @@ import idle from '../../assets/audio/diesel-idle.ogg'
 import {airPockets} from '../ui/immersion.js'
 import reel from '../../assets/audio/deck-winch.ogg'
 import recording from '../../assets/audio/thunder.ogg'
-// Thunder Claps by Jonathan Hunt, CC BY-SA 4.0. See SES-LISANSI.md.
+// Thunder Claps by Jonathan Hunt, CC BY-SA 4.0. See AUDIO-CREDITS.md.
 export function thunderPlayer(ac,master){
  const buffers=[],recent=[]
  const ready=Promise.all([recording,claps,rolls].map((bytes,i)=>ac.decodeAudioData(bytes.slice().buffer).then(b=>buffers[i]=b)))

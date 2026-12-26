@@ -56,7 +56,7 @@ export function pressure(deck,U){
   }`
  })
  const puff=new T.Mesh(geometry,material)
- puff.name='Conta buharı';puff.frustumCulled=false;puff.visible=false
+ puff.name='Seal steam';puff.frustumCulled=false;puff.visible=false
  deck.add(puff)
  function vent(center,opening,sound){
   puff.position.set(0,3.451,center)

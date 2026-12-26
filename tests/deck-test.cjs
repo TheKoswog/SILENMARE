@@ -40,7 +40,7 @@ function look(){
 window.verify=async()=>{
  await Promise.all([cargoReady,vessel.ready,stowage.ready])
  auto=false;document.body.classList.add('clean')
- const deck=boat.getObjectByName('Güverte yükü')
+ const deck=boat.getObjectByName('Deck cargo')
  const bins=deck.children.filter(o=>o.userData.fraction)
  const names=['Halat','Bakır kablo','Pil','Tatlı su','Kahve','Yedek parça','Mazot','Motor yağı','İlk yardım seti','Takım çantası','Konserve']
  let active=false,fraction=0,capacity=60
@@ -62,7 +62,7 @@ window.verify=async()=>{
    ensure(angles().filter(v=>v!==0).length<=2,'Two hatch pairs moving at once')
    for(const [k,b] of bins.entries())if(b.visible){
     ensure(!angles()[k>>1],'Load riding on an open hatch')
-    const lid=b.getObjectByName('Lid'),load=b.getObjectByName('Kasa içi')
+    const lid=b.getObjectByName('Lid'),load=b.getObjectByName('Crate interior')
     ensure(lid&&b.getObjectByName('Locker')&&load,'Missing locker')
     ensure(b.position.y===3.439,'Locker dropped from above')
     ensure(lid.rotation.x<=0&&lid.rotation.x>=-1.041,'Hinge travel')
@@ -85,7 +85,7 @@ window.verify=async()=>{
   return angles()
  }
  const count=()=>bins.filter(b=>b.visible).length
- const hold=deck.getObjectByName('Ambar içi')
+ const hold=deck.getObjectByName('Hold interior')
  function parcels(){
   const boxes=[],m=new T.Matrix4()
   for(const o of hold.children)if(o.isInstancedMesh&&o.instanceColor&&o.visible){
@@ -96,10 +96,10 @@ window.verify=async()=>{
   }
   return boxes
  }
- const steam=deck.getObjectByName('Conta buharı')
+ const steam=deck.getObjectByName('Seal steam')
  const events=[]
  const audio={vent:a=>events.push(a?'open':'close'),stowed:()=>events.push('settle')}
- ensure(!boat.getObjectByName('Traveller')&&!hold.getObjectByName('Askı halatları'),'Secondary winch active')
+ ensure(!boat.getObjectByName('Traveller')&&!hold.getObjectByName('Sling ropes'),'Secondary winch active')
  const phases=[]
  for(let j=0;j<3;j++){
   const a=check(j/3,true,60)
@@ -170,13 +170,13 @@ window.verify=async()=>{
  check(0,false);ensure(count()===0,'Empty deck')
  // A different geometry for each discarded item. Observe the contact,
  // water sheet and final release of every temporary mesh.
- const thrown=()=>scene.children.filter(o=>o.name==='Denize atılan yük')
+ const thrown=()=>scene.children.filter(o=>o.name==='Jettisoned cargo')
  for(const name of names)stowage.throwLoad(name,1,0,0,-1)
  ensure(new Set(thrown().map(o=>o.geometry)).size===11,'Throw uses generic prop')
  check(0,false,94)
- ensure(scene.children.some(o=>o.name==='Sıçrama'&&o.visible),'Splash absent')
+ ensure(scene.children.some(o=>o.name==='Splash'&&o.visible),'Splash absent')
  check(0,false,605)
- ensure(!thrown().length&&!scene.children.some(o=>o.name==='Sıçrama'&&o.visible),'Expired effect')
+ ensure(!thrown().length&&!scene.children.some(o=>o.name==='Splash'&&o.visible),'Expired effect')
  window.stage=check
  return {phases,lockers:bins.length,seatSounds:events.filter(e=>e==='settle').length}
 }

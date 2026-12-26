@@ -52,7 +52,7 @@ export function bridgeView(boat,vessel,U,weather,cue=()=>{}){
  const room=cabinClimate(),reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const rest=watchRest(room,cue,reduced)
  const root=new T.Group(),helm=new T.Group(),drive=vessel.drive
- root.name='Köprüüstü';root.visible=false;boat.add(root)
+ root.name='Bridge';root.visible=false;boat.add(root)
  // One fitted wheelhouse seen through the windows and from the helm.
  helm.name='Mariner / bridge';helm.position.copy(eye);boat.add(helm)
  const speakerDirection=new T.Vector3(),right=new T.Vector3()

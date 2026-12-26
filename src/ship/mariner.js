@@ -15,7 +15,7 @@ export function mariner(boat,scene,U,shipPower,wetPaint,cabin){
  const {glazing,wipeGlass,drive,model}=wheelhouse(boat,U,shipPower)
  const crane=deckCrane(boat,scene)
  const screw=new T.Group(),rudder=new T.Group(),radar=new T.Group()
- screw.name='Pervane';rudder.name='Dümen';radar.name='Radar'
+ screw.name='Propeller';rudder.name='Rudder';radar.name='Radar'
  body.add(screw,rudder,radar)
  // The low-detail helm in the exterior GLB is baked into five material
  // batches. Partition the triangles of the original navigation assembly
@@ -56,7 +56,7 @@ export function mariner(boat,scene,U,shipPower,wetPaint,cabin){
  const hatches=hatchLeaves.map(({hinge,number})=>{
   const pivot=new T.Group()
   pivot.position.set(0,3.34,hinge)
-  pivot.name='Ambar kapağı 0'+number
+  pivot.name='Hatch 0'+number
   body.add(pivot)
   return pivot
  })
@@ -127,7 +127,7 @@ export function mariner(boat,scene,U,shipPower,wetPaint,cabin){
   install(asset,identity)
   body.userData.ready=true
  }
- // Embedded bytes keep index.html, Loot-Testi and Vinc-Testi working over file://.
+ // Embedded bytes keep index.html, Cargo-Test and Winch-Test working over file://.
  const ready=Promise.all([new GLTFLoader().parseAsync(bytes.buffer,'').then(fit),drive.ready])
  function update(dt,rpm,speed,helm,sky){
   radar.rotation.y+=dt*1.47*shipPower.value

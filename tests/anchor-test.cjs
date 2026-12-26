@@ -12,7 +12,7 @@ const src=fs.readFileSync('src/main.js','utf8').replaceAll('requestAnimationFram
   camera.lookAt(target)
  }else camera.lookAt(cx,2.57+heave*.22,cz)`)
 const body=buildSync({stdin:{resolveDir:require('node:path').resolve('src'),contents:src+`
-const hook=boat.getObjectByName('Baş çapa'),links=boat.getObjectByName('Çapa zinciri')
+const hook=boat.getObjectByName('Bow anchor'),links=boat.getObjectByName('Anchor chain')
 window.prepare=()=>{
  document.querySelector('[data-hour="720"]').click()
  x=132;d=110

@@ -38,8 +38,8 @@ window.helmCheck=async(action)=>{
   }
  }
  frame(last+36)
- return {aboard,visible:boat.getObjectByName('Köprüüstü').visible,near:camera.near,
-  wheel:boat.getObjectByName('Dümen simidi')?.rotation.z,helm,yaw,v,
+ return {aboard,visible:boat.getObjectByName('Bridge').visible,near:camera.near,
+  wheel:boat.getObjectByName('Steering wheel')?.rotation.z,helm,yaw,v,
   shadow:U.diveLight.value,pass:!!U.diveMap.value,depth:U.spiral.value[0].x,
   outcome:pull.outcome,contact:U.undertowField.value.w}
 }`

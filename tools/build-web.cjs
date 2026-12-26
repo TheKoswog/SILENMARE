@@ -114,7 +114,7 @@ async function build(){
   'Cinzel',read('assets/fonts/Cinzel-OFL.txt'),
   'HYG v4.1 — David Nash / Astronexus. https://github.com/astronexus/HYG-Database/tree/main/hyg (CC BY-SA 4.0). Filtered to magnitude 6.6, rounded positions, retained magnitude and B-V.',
   'Poly Haven — kloofendal_48d_partly_cloudy_puresky (CC0)',
-  read('docs/SES-LISANSI.md').split('## Karayel')[0]
+  read('docs/AUDIO-CREDITS.md').split('## Karayel')[0]
  ].join('\n\n'))
  // Never print potential secret values. Fail before writing any release files.
  for(const [name,bytes] of files){

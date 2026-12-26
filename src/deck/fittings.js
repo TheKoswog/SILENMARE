@@ -40,7 +40,7 @@ function contents(item){
  const cols=Math.min(3,Math.floor(1.15/(size.x*scale+.015)))
  const rows=Math.min(3,Math.floor(1.13/(size.z*scale+.015)))
  const load=new T.InstancedMesh(item.geometry,item.material,cols*rows)
- load.name='Kasa içi';load.receiveShadow=true
+ load.name='Crate interior';load.receiveShadow=true
  const m=new T.Matrix4().makeScale(scale,scale,scale)
  let n=0
  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
@@ -73,7 +73,7 @@ export function holdFittings(deck,hatches,U,recovery,goods,shade){
   inside=holdInterior(deck,scene,U)
   levels.forEach((fraction,i)=>{
    const row=i>>1,bin=new T.Group()
-   bin.name='İstif '+(i+1)
+   bin.name='Stack '+(i+1)
    bin.userData={fraction}
    bin.position.set(i%2 ? .821 : -.821,3.439,hatchLeaves[row].center)
    if(row===0)bin.scale.y=.85

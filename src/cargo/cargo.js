@@ -217,7 +217,7 @@ export function floatingCargo(scene,U,spectrum,recovery,distanceToHull,spray,onI
   return {mesh,a,b}
  })
  const cells=new Map(),size=295,group=new T.Group()
- group.name='Denize düşen yük';scene.add(group)
+ group.name='Floating cargo';scene.add(group)
  const shapes=Array.from({length:10},()=>new T.Vector4())
  const axes=shapes.map(()=>new T.Vector4())
  U.cargoShape={value:shapes};U.cargoAxis={value:axes};U.cargoCount={value:0}

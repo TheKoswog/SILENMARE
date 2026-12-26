@@ -8,7 +8,7 @@ const src=fs.readFileSync('src/main.js','utf8').replaceAll('requestAnimationFram
  .replace('const recovery=salvage((kind,incident)=>{','const recovery=salvage((kind,incident)=>{events.push(kind);')
  .replace(/\}\)\s*const updateCargo=/, '},()=>t*1000,()=>window.rare?0:.9)\nconst updateCargo=')
 const body=buildSync({stdin:{resolveDir:require('node:path').resolve('src'),contents:src+`
-const cargoGroup=scene.getObjectByName('Denize düşen yük')
+const cargoGroup=scene.getObjectByName('Floating cargo')
 const events=[]
 window.beginAssignment=recovery.beginAssignment
 window.advanceWatch=seconds=>{briefing.update(false,seconds);return briefing.incoming}
@@ -44,8 +44,8 @@ window.pinOnCargo=()=>{
  return ray.intersectObject(load).length>0
 }
 window.deckStatus=()=>({
- loads:boat.getObjectByName('Güverte yükü').children.filter(o=>o.visible&&o.userData.fraction).length,
- flying:scene.children.filter(o=>o.name==='Denize atılan yük').length,
+ loads:boat.getObjectByName('Deck cargo').children.filter(o=>o.visible&&o.userData.fraction).length,
+ flying:scene.children.filter(o=>o.name==='Jettisoned cargo').length,
  splash:U.splashOrigin.value.some(h=>h.w>0)
 })
 window.observe=(n,view=-.9)=>{
@@ -76,7 +76,7 @@ window.findFor=seconds=>{
  frame(last+20)
  const near=cargoGroup.children.filter(c=>c.name==='container'&&Math.hypot(c.position.x-x,c.position.z+d)<30)
  return {containers:near.length,panels:near.flatMap(c=>c.children).length,
-  visible:scene.children.filter(c=>c.name==='Denizde bulunan kişi'&&c.visible).length}
+  visible:scene.children.filter(c=>c.name==='Castaway'&&c.visible).length}
 }
 `},write:false,bundle:true,loader:{'.ogg':'binary','.hdr':'binary'}}).outputFiles[0].text
 ;(async()=>{

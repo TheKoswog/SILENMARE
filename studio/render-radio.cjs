@@ -8,14 +8,14 @@ function run(args,input){
  return execFileSync(ffmpeg,['-hide_banner','-loglevel','error','-y',...args],{input,maxBuffer:8e6,windowsHide:true})
 }
 function read(file,filter){
- const bytes=run(['-i','studio/sesler/'+file,'-af',filter,...pcm,'pipe:1'])
+ const bytes=run(['-i','studio/recordings/'+file,'-af',filter,...pcm,'pipe:1'])
  const data=new Float32Array(bytes.buffer,bytes.byteOffset,bytes.length/4)
  return time=>data[Math.round(time*rate)]||0
 }
-const voice=read('1797369093595-konusma-aa0701d9.mp3',
+const voice=read('1797369093595-speech-aa0701d9.mp3',
  'highpass=f=300,lowpass=f=3050,equalizer=f=1700:t=q:w=1.4:g=4,acompressor=threshold=0.039:ratio=4:attack=3:release=86:makeup=2.3')
-const hiss=read('1797369095956-efekt-43ee2691.mp3','highpass=f=370,lowpass=f=3700')
-const door=read('1797369097519-efekt-d1f7fe18.mp3','highpass=f=85,lowpass=f=2650')
+const hiss=read('1797369095956-effect-43ee2691.mp3','highpass=f=370,lowpass=f=3700')
+const door=read('1797369097519-effect-d1f7fe18.mp3','highpass=f=85,lowpass=f=2650')
 const out=new Float32Array(rate*15)
 let segment=0
 const clamp=x=>Math.max(0,Math.min(1,x))
@@ -40,7 +40,7 @@ for(let i=0;i<out.length;i++){
  out[i]=squelch*(call+.51*Math.tanh(2*noise))
 }
 run([...pcm,'-i','pipe:0','-af','highpass=f=237,lowpass=f=3430,lowpass=f=3850,equalizer=f=860:t=q:w=1.6:g=2,volume=.94','-c:a','libvorbis','-q:a','6','karayel.ogg'],Buffer.from(out.buffer))
-run(['-i','karayel.ogg','-c:a','libmp3lame','-b:a','128k','studio/sesler/karayel-en.mp3'])
+run(['-i','karayel.ogg','-c:a','libmp3lame','-b:a','128k','studio/recordings/karayel-en.mp3'])
 
 // A second, independent distress beacon. Key two SOS groups over the
 // original receiver noise without making another synthesis request.
@@ -84,7 +84,7 @@ function deep(t){
  const phase=tau*(53*t+9*Math.sin(1.24*t)+1.2*Math.sin(3*t))
  return Math.sin(phase)+.48*Math.sin(phase*2.02)+.22*Math.sin(3*phase+.2)+.32*Math.sin(phase*.84)
 }
-const warning=read('1797372569730-konusma-afae3eb4.mp3',
+const warning=read('1797372569730-speech-afae3eb4.mp3',
  'highpass=f=260,lowpass=f=3100,equalizer=f=1600:t=q:w=1.4:g=3,acompressor=threshold=.045:ratio=4:attack=3:release=68:makeup=2.3')
 render('abyss',3.69,t=>{
  const u=t-.32+.001*Math.sin(31*t)
@@ -95,8 +95,8 @@ render('abyss',3.69,t=>{
  const weak=warning(u)+.18*warning(u-.048)+.08*warning(u-.126)
  return (squelch*noise+1.25*weak*(1-.8*dip)+.07*ping(t-.15,786)+.037*deep(t))*smooth((3.62-t)/.04)
 },'highpass=f=155,lowpass=f=3360,acompressor=threshold=.14:ratio=3:makeup=1.3')
-run(['-i','abyss.ogg','-c:a','libmp3lame','-b:a','128k','studio/sesler/derinlik.mp3'])
-const call=read('1797373119639-efekt-73c9a22c.mp3','highpass=f=34,lowpass=f=1800')
+run(['-i','abyss.ogg','-c:a','libmp3lame','-b:a','128k','studio/recordings/depth.mp3'])
+const call=read('1797373119639-effect-73c9a22c.mp3','highpass=f=34,lowpass=f=1800')
 render('underpass',15,t=>{
  const env=smooth(t/3.2)*smooth((14.9-t)/6)
  const pass=t-3.53
@@ -107,14 +107,14 @@ render('underpass',15,t=>{
  const swell=.061*deep(.85*t)+.033*deep(t+.32)+.14*hiss(.35+t*.68)
  return env*(cry*.83+resonance+echo+swell+door((t-2.6)*.42)*.28)
 },'highpass=f=31,lowpass=f=1580,acompressor=threshold=.24:ratio=2:makeup=1.18')
-for(const [name,input] of [['watch','1797373121235-konusma-036a4969'],['deck','1797373122786-konusma-9994d38f']]){
+for(const [name,input] of [['watch','1797373121235-speech-036a4969'],['deck','1797373122786-speech-9994d38f']]){
  // Keep both takes in one buffer. Short early reflections put the voices on deck.
- run(['-i','studio/sesler/'+input+'.mp3','-af','highpass=f=105,lowpass=f=8700,aecho=0.94:0.94:38|79|144:0.14|0.08|0.045,acompressor=threshold=.15:ratio=2:makeup=1.25','-ar',String(rate),'-ac','1','-c:a','libvorbis','-q:a','6','crew-'+name+'.ogg'])
+ run(['-i','studio/recordings/'+input+'.mp3','-af','highpass=f=105,lowpass=f=8700,aecho=0.94:0.94:38|79|144:0.14|0.08|0.045,acompressor=threshold=.15:ratio=2:makeup=1.25','-ar',String(rate),'-ac','1','-c:a','libvorbis','-q:a','6','crew-'+name+'.ogg'])
 }
-for(const [name,input,gain] of [['breath','1797373725737-konusma-03816a84',2.65],['huge','1797373727706-konusma-1d9c30e2',1.4]]){
- run(['-i','studio/sesler/'+input+'.mp3','-af','highpass=f=96,lowpass=f=9200,aecho=.96:.94:38|79|144:.13|.08|.04,acompressor=threshold=.11:ratio=3:attack=4:release=130:makeup='+gain+',alimiter=limit=.88:level=0','-ac','1','-c:a','libvorbis','-q:a','6','crew-'+name+'.ogg'])
+for(const [name,input,gain] of [['breath','1797373725737-speech-03816a84',2.65],['huge','1797373727706-speech-1d9c30e2',1.4]]){
+ run(['-i','studio/recordings/'+input+'.mp3','-af','highpass=f=96,lowpass=f=9200,aecho=.96:.94:38|79|144:.13|.08|.04,acompressor=threshold=.11:ratio=3:attack=4:release=130:makeup='+gain+',alimiter=limit=.88:level=0','-ac','1','-c:a','libvorbis','-q:a','6','crew-'+name+'.ogg'])
 }
-const diesel=read('1797373723757-efekt-8f7fa7c5.mp3','highpass=f=40,lowpass=f=5500')
+const diesel=read('1797373723757-effect-8f7fa7c5.mp3','highpass=f=40,lowpass=f=5500')
 // Uneven compression strokes slow down when the solenoid releases.
 for(const mode of ['starting','cranking','stopping']){
  let phase=.04

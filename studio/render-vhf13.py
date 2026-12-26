@@ -16,7 +16,7 @@ def frames(t):
 
 def read(name, channels=1):
     data = subprocess.check_output([ff, '-loglevel', 'error', '-i',
-        str(root/'studio/sesler'/f'vhf13-{name}.mp3'), '-ar', str(rate), '-ac', str(channels),
+        str(root/'studio/recordings'/f'vhf13-{name}.mp3'), '-ar', str(rate), '-ac', str(channels),
         '-f', 'f32le', '-'])
     return np.frombuffer(data, dtype='<f4').reshape(-1,channels).squeeze()
 

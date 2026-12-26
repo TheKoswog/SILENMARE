@@ -1,23 +1,26 @@
 # OSWO Mariner · B-650
 
-34 metre sınıfı bir kıyı yük ve kurtarma gemisi. Tekne formu ile ambar ve köşk yerleşiminde SEA projesinin `src/ship/hull-profile.js` ve `src/deck/deck-layout.js` dosyalarındaki ölçüler esas alındı. Tasarım oyun ve görselleştirme amaçlıdır.
+A 34 m coastal salvage vessel. The hull and deck follow the measurements in `src/ship/hull-profile.js` and `src/deck/deck-layout.js`.
 
-| Dosya | Kullanım |
+| File | Purpose |
 | --- | --- |
-| [OSWO-Mariner.blend](OSWO-Mariner.blend) | Düzenlenebilir ana model. A ile D arasındaki kameralar stüdyo çekimi içindir. |
-| [B-650.blend](B-650.blend) | Ayrı açık deniz sahnesi. E ile H arasındaki kameralar deniz çekimi içindir. Deniz ve köpük tek kare için üretildi. |
-| [OSWO-Mariner-Web.glb](OSWO-Mariner-Web.glb) | Birleşik sabit parçalar ve ayrı hareket eksenleri. 131.554 üçgen, 15 ağ ve 80 çizim grubu. |
-| [OSWO-Mariner.glb](OSWO-Mariner.glb) | Ayrıntılı aktarım. 249.346 üçgen, 176 ağ ve 279 çizim grubu. |
+| [OSWO-Mariner.blend](OSWO-Mariner.blend) | Editable vessel, studio cameras A–D |
+| [B-650.blend](B-650.blend) | Open water, cameras E–H, single-frame sea and foam |
+| [Web GLB](OSWO-Mariner-Web.glb) | 131,554 triangles, 15 meshes, 80 draw groups |
+| [Detailed GLB](OSWO-Mariner.glb) | 249,346 triangles, 176 meshes, 279 draw groups |
+| [In-game model](../../assets/models/mariner.glb) | 130,530 triangles with runtime animation |
 
-[Deniz](Mariner-E.png) · [Kıçtan](Mariner-F.png) · [Güverte](Mariner-G.png) · [Tam gövde](Mariner-A.png) · [Pervane ve dümen](Mariner-C.png) · [Köşk](Mariner-D.png)
+[Full hull](Mariner-A.png) · [Propeller and rudder](Mariner-C.png) · [Wheelhouse](Mariner-D.png) · [At sea](Mariner-E.png) · [Stern](Mariner-F.png) · [Deck](Mariner-G.png) · [In game](In-Game.jpg)
 
-## SEA oyun sürümü
+Both Blender 5.3.1 scenes pack textures. The GLBs carry base color, metallic, roughness and emission data. Surface relief, sea, lights and cameras stay in Blender.
 
-[Oyunu aç](../../index.html) · [Oyun içi görünüm](In-Game.jpg) · [Oyun modeli](../../assets/models/mariner.glb)
+One unit equals one metre. Blender uses Z up and −X forward. The GLBs use +Y up and −Z forward with a bow near −24 m, stern near +10 m and waterline at Y = 0. Beam is 6 m or 6.80 m with fittings. Keep the root axis transform.
 
-Oyun için ayrı üretilen model 130.530 üçgen içerir. `src/ship/mariner.js` gövdeyi yerleştirir, pervane, dümen ve radarı hareket ettirir. `src/ship/shipyard.js` vinç hidroliğini ve gergileri, `src/ship/chain.js` kanca ile halatları yönetir. Silecekler, ışıklar, demir ve duman oyunda eklenir. Geminin ölçüleri ve baş kapağı yüksekliği `src/ship/hull-profile.js` ve `src/deck/deck-layout.js` ile uyumludur.
+Preserve the crane, jib, hook, propeller, rudder, radar and eight hatch pivots. The game animates these parts through `mariner.js`, `shipyard.js` and `chain.js`. The `--game` export leaves the studio and separate sea scene intact.
 
-Oyun modelini yenilemek için SEA klasöründe şu komutları çalıştırın. Kaynak, `Source` klasöründeki Blender betikleridir. Stüdyo dosyasında elle yapılan değişiklikleri bu betiklere de uygulayın.
+## Rebuild
+
+Run from the project root with Blender 5.3, Node.js and the project dependencies installed. Back up edited scenes before regenerating files.
 
 ```powershell
 & "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup --python-exit-code 1 -P studio/Mariner-34/Source/build.py -- --game
@@ -26,19 +29,7 @@ npm.cmd test
 node tests/vessel-test.cjs
 ```
 
-Derleme modeli `dist/game.js` içine gömer. Oyun, `index.html` dosyasından sunucusuz açılır. `--game` ile üretim, stüdyo dosyalarını ve ayrı deniz sahnesini korur.
-
-## Düzenleme
-
-Blender 5.3.1 ile oluşturuldu. Her iki Blender dosyasında tüm dokular gömülüdür. Deniz, stüdyo, ışıklar ve kameralar GLB dosyalarının dışında tutuldu. Yüzey kabartması Blender malzemelerine özgüdür. GLB dosyaları taban rengi haritalarını, metalikliği, pürüzlülüğü ve ışık yayan malzemeleri taşır.
-
-Bir birim bir metredir. Blender'da dikey Z ve gemi başı −X yönündedir. GLB dosyalarında dikey +Y ve baş −Z yönündedir. Baş yaklaşık −24, kıç +10 metrededir. Su düzlemi Y = 0 kabul edilir. Usturmaçalar ve donanım dahil genişlik 6,80 m, ana gövde genişliği 6 m'dir. Kök düğümün eksen dönüşünü koruyun.
-
-`Crane slew`, `Luffing jib`, `Hook`, `Propeller`, `Rudder`, `Radar` ve sekiz `Hatch` grubu için mekanik dönme noktaları tanımlandı. Stüdyo aktarımlarında bu parçalar sabittir. Oyun sürümündeki hareketleri ve çarpışmaları SEA hesaplar.
-
-## Üretim ve denetim
-
-`Source` klasöründe üretim kodu bulunur. Ayrı bir çalışma klasörüne kopyalayıp komutları orada çalıştırın. Üretim betikleri aynı adlı çıktıları yeniler. Windows yazı tipleri Bahnschrift ve Consolas Bold kullanıldı. Metinler teslim edilen dosyalarda geometriye dönüştürüldü.
+For the full studio export, copy the contents of `Source` into a separate working folder and run these commands there. Bahnschrift and Consolas Bold are used during generation. The exported text is geometry.
 
 ```powershell
 $blender = "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"
@@ -49,15 +40,16 @@ $blender = "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"
 & $blender -b --factory-startup --python-exit-code 1 -P audit.py -- OSWO-Mariner-Web.glb
 ```
 
-`Source/check.py` Trimesh ve NumPy ile ölçeği ve eksenleri kontrol eder. İki GLB, Blender'a tekrar alınarak render edildi. Khronos glTF Validator iki dosyada da sıfır hata ve sıfır uyarı bildirdi.
+## References
 
-## RepoDeck incelemesi
-
-[RepoDeck](https://repodeck.harmoniousapex8.chatgpt.site/) kataloğundaki 84 kayıttan modelleme ve teslim için incelenen başlıca araçlar aşağıda. Gemi geometrisi bu proje için Blender Python ile üretildi.
-
-- [EL4CTEO / blender-skills](https://github.com/EL4CTEO/blender-skills) ve [arjun988 / blender-skills](https://github.com/arjun988/blender-skills) modelleme, malzeme ve dışa aktarım aşamalarını planlamada referans oldu.
-- [blender-game-skills](https://github.com/majidmanzarpour/blender-game-skills) ölçek ve yeniden içe aktarma denetimleri için incelendi. Oyunun gerçek ölçüleriyle karşılaştırma yapıldı.
-- [mcp-for-blender](https://github.com/ahujasid/mcp-for-blender) incelendi. Canlı sahne, zaten bağlı olan Blender MCP ile açıldı.
-- [Trimesh](https://github.com/mikedh/trimesh) GLB doğrulamasında kullanıldı. [TripoSR](https://github.com/VAST-AI-Research/TripoSR), [Tripo Bridge](https://www.tripo3d.ai/integrations/blender) ve [Tripo API](https://developers.tripo3d.ai/en) seçenekleri değerlendirildi. Tripo kredisi harcanmadı.
-
-Deniz sahnesinin çevre ışığı [Poly Haven Kloppenheim 06 Pure Sky](https://polyhaven.com/a/kloppenheim_06_puresky) kaynağından, stüdyo ışığı Blender ile gelen sunset.exr dosyasından alındı. Çevre ışıkları [CC0](https://polyhaven.com/license) lisanslıdır.
+- [RepoDeck](https://repodeck.harmoniousapex8.chatgpt.site/)
+- [github.com · blender-skills](https://github.com/EL4CTEO/blender-skills)
+- [github.com · blender-skills](https://github.com/arjun988/blender-skills)
+- [github.com · blender-game-skills](https://github.com/majidmanzarpour/blender-game-skills)
+- [github.com · mcp-for-blender](https://github.com/ahujasid/mcp-for-blender)
+- [github.com · trimesh](https://github.com/mikedh/trimesh)
+- [github.com · TripoSR](https://github.com/VAST-AI-Research/TripoSR)
+- [www.tripo3d.ai · blender](https://www.tripo3d.ai/integrations/blender)
+- [developers.tripo3d.ai · en](https://developers.tripo3d.ai/en)
+- [polyhaven.com · kloppenheim_06_puresky](https://polyhaven.com/a/kloppenheim_06_puresky)
+- [polyhaven.com · license](https://polyhaven.com/license)

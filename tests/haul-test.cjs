@@ -5,7 +5,7 @@ const src=fs.readFileSync('src/main.js','utf8').replaceAll('requestAnimationFram
 const body=buildSync({stdin:{resolveDir:require('node:path').resolve('src'),contents:src+`
 window.wet=[]
 let load,items
-const clampMesh=scene.getObjectByName('Yük kilitleri')
+const clampMesh=scene.getObjectByName('Cargo locks')
 // The moving jib can mask duplicate cables baked into the hull. Check the
 // resting sheave area in boat space, excluding the turret's moving assembly.
 window.clearHead=async()=>{

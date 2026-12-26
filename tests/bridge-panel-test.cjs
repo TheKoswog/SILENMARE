@@ -126,7 +126,7 @@ window.cockpit=async(cmd,value=1)=>{
   const fitted=boat.getObjectByName('Mariner / bridge')
   const visible=[]
   fitted.traverseVisible(o=>visible.push(o.name))
-  return {glazed:vessel.glazing.visible,visible,inner:boat.getObjectByName('Köprüüstü').visible}
+  return {glazed:vessel.glazing.visible,visible,inner:boat.getObjectByName('Bridge').visible}
  }
  if(cmd==='boost')keys.shift=0
  const bounds=Object.fromEntries(pilot.controls.map(m=>{
@@ -345,7 +345,7 @@ window.cockpit=async(cmd,value=1)=>{
    await chair();await run('advanceRest',4.5);await run('close')
    for(const side of [1,-1,'aft']){
     const ext=await run('exterior',side)
-    assert(ext.glazed&&!ext.inner&&['WatchSeat','Panel','SashR','Dümen simidi'].every(n=>ext.visible.includes(n)))
+    assert(ext.glazed&&!ext.inner&&['WatchSeat','Panel','SashR','Steering wheel'].every(n=>ext.visible.includes(n)))
     await snap(side===1?'watch-exterior':side===-1?'watch-port':'watch-aft')
    }
    assert.equal((await run('restState')).phase,'')

@@ -7,7 +7,7 @@ const path=require('node:path'),assert=require('node:assert/strict')
   const p=await b.newPage({viewport:{width:1280,height:720}}),errors=[]
   p.on('pageerror',e=>errors.push(e.message))
   p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(-900))})
-  await p.goto(pathToFileURL(path.resolve('tests/pages/Guverte-Testi.html')).href)
+  await p.goto(pathToFileURL(path.resolve('tests/pages/Deck-Test.html')).href)
   await p.waitForSelector('#collect.ready',{timeout:17000})
   const count=async()=>Number(await p.locator('#cargoTotal').innerText())
   const initial=await count()

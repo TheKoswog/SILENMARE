@@ -12,7 +12,7 @@ const body=buildSync({stdin:{resolveDir:require('node:path').resolve('src'),cont
    camera.lookAt(target.x,target.y+.5,target.z)
  }
  camera.rotateZ(strikeSide`)+`
-const group=scene.getObjectByName('Denize düşen yük')
+const group=scene.getObjectByName('Floating cargo')
 const nearby=()=>group.children.filter(o=>o.visible&&o.position.length()<65)
 window.film=i=>{
  const u=i/24

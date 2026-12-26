@@ -231,7 +231,7 @@ export function brokenFreighter(steel,lightMix){
    for(let j=0;j<9;j++)box(23.45,5.6+j*.46,.04,.13,.055,.65,iron)
   }
   const half=new T.Mesh(mergeGeometries(parts),skin)
-  half.name=stern?'Kıç':'Pruva'
+  half.name=stern?'Stern':'Bow'
   ship.add(half)
  }
  return ship
